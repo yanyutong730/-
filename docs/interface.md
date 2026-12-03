@@ -1,0 +1,171 @@
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-03 -->
+# 接口文档
+
+## 通用说明
+
+- Base URL：`http://localhost:3000`
+- 响应格式统一：`{ "code": 0, "message": "ok", "data": {...} }`
+- 错误码：`0` 成功；`400` 参数错误；`401` 未登录；`403` 无权限；`404` 不存在；`409` 冲突
+- 鉴权：后台接口须在请求头携带 `Authorization: Bearer <token>`
+
+---
+
+## 一、前台接口
+
+### 1. 分类列表
+- **GET** `/api/categories`
+- 请求参数：无
+- 响应示例：
+```json
+{ "code": 0, "message": "ok", "data": [
+  { "category_id": 1, "category_name": "电视剧", "category_desc": "热播电视剧集" },
+  { "category_id": 2, "category_name": "电影", "category_desc": "院线经典电影" }
+] }
+```
+
+### 2. 视频列表（分页/分类筛选）
+- **GET** `/api/videos/list?page=1&size=12&categoryId=1&hot=1`
+- 请求参数：
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| page | int | 否 | 页码，默认 1 |
+| size | int | 否 | 每页条数，默认 12，最大 50 |
+| categoryId | int | 否 | 分类 id，不传为全部 |
+| hot | 0/1 | 否 | 传 1 只返回重磅热播 |
+
+- 响应示例：
+```json
+{ "code": 0, "message": "ok", "data": {
+  "list": [ { "video_id": 24, "title": "月亮上的仙人掌", "category_name": "短剧", "tags": "短剧,爱情,都市", "views": 140000 } ],
+  "total": 24, "page": 1, "size": 12
+} }
+```
+
+### 3. 视频详情（URL 传参 id）
+- **GET** `/api/videos/detail?id=1`
+- 请求参数：`id`（视频 id，必填）
+- 响应示例：
+```json
+{ "code": 0, "message": "ok", "data": {
+  "video_id": 1, "title": "庆余年 第二季", "category_name": "电视剧",
+  "description": "范闲再度卷入朝堂风云……", "duration": "45分钟", "area": "中国大陆",
+  "year": 2026, "tags": "古装,权谋,热播", "views": 1280001,
+  "related": [ { "video_id": 3, "title": "长相思 第二季" } ]
+} }
+```
+
+### 4. 搜索
+- **GET** `/api/videos/search?kw=流浪地球&page=1&size=12`
+- 请求参数：`kw`（关键词，匹配标题与标签）、page、size
+- 响应示例：
+```json
+{ "code": 0, "message": "ok", "data": {
+  "list": [ { "video_id": 6, "title": "流浪地球2", "category_name": "电影" } ],
+  "total": 1, "page": 1, "size": 12, "kw": "流浪地球"
+} }
+```
+
+### 5. 评论列表
+- **GET** `/api/comments/list?videoId=1`
+- 响应示例：
+```json
+{ "code": 0, "message": "ok", "data": [
+  { "comment_id": 1, "content": "第二季太精彩了！", "nickname": "雨桐", "create_time": "2026-12-03 14:24:30" }
+] }
+```
+
+### 6. 发表评论（需登录）
+- **POST** `/api/comments/add`，Header 携带 token
+- 请求体：`{ "videoId": 1, "content": "好看！" }`
+
+### 7. 注册
+- **POST** `/api/user/register`
+- 请求体：`{ "username": "newuser01", "password": "123456", "nickname": "新用户", "phone": "", "email": "new@yyt.com" }`
+- 校验：用户名 3-20 位字母数字下划线；密码 ≥6 位；手机号 `1[3-9]\d{9}`；邮箱格式
+- 响应示例：`{ "code": 0, "message": "注册成功", "data": { "userId": 4, "username": "newuser01" } }`
+
+### 8. 登录
+- **POST** `/api/user/login`
+- 请求体：`{ "username": "yytadmin", "password": "123456" }`
+- 响应示例：
+```json
+{ "code": 0, "message": "登录成功", "data": {
+  "token": "eyJ1c2VySWQiOjEsInVzZXJuYW1lIjoieXl0YWRtaW4i...",
+  "user": { "userId": 1, "username": "yytadmin", "nickname": "管理员", "role": "admin" }
+} }
+```
+
+### 9. 当前用户信息（需登录）
+- **GET** `/api/user/profile`，Header 携带 token
+- 响应示例：`{ "code": 0, "message": "ok", "data": { "user_id": 1, "username": "yytadmin", "nickname": "管理员", "role": "admin" } }`
+
+---
+
+## 二、后台管理接口（全部需 `Authorization: Bearer <token>` 且 role=admin）
+
+> 未携带 token 返回 `{ "code": 401, "message": "未登录或登录已过期", "data": null }`；普通用户返回 403。
+
+### 10. 视频管理
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/admin/video/list?page=1&size=10&kw=` | 列表+搜索+分页 |
+| GET | `/api/admin/video/detail?id=1` | 详情 |
+| POST | `/api/admin/video/add` | 新增 |
+| PUT | `/api/admin/video/1` | 修改 |
+| DELETE | `/api/admin/video/1` | 删除（同时清理关联评论） |
+
+新增/修改请求体示例：
+```json
+{ "title": "新视频", "category_id": 1, "cover": "", "description": "简介", "duration": "45分钟", "area": "中国大陆", "year": 2026, "tags": "热播", "hot": 1, "views": 0 }
+```
+
+### 11. 分类管理
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/admin/category/list?page=1&size=10&kw=` | 列表+搜索+分页 |
+| POST | `/api/admin/category/add` | 新增 `{ "category_name": "新分类", "category_desc": "描述" }` |
+| PUT | `/api/admin/category/1` | 修改 |
+| DELETE | `/api/admin/category/1` | 删除（有视频时拒绝） |
+
+### 12. 用户管理
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/admin/user/list?page=1&size=10&kw=` | 列表+搜索+分页 |
+| POST | `/api/admin/user/add` | 新增（密码自动加密） |
+| PUT | `/api/admin/user/1` | 修改（密码留空则不改） |
+| DELETE | `/api/admin/user/1` | 删除（不能删当前账号） |
+
+### 13. 评论管理
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/admin/comment/list?page=1&size=10&kw=` | 列表+搜索+分页 |
+| POST | `/api/admin/comment/add` | 新增 |
+| PUT | `/api/admin/comment/1` | 修改 |
+| DELETE | `/api/admin/comment/1` | 删除 |
+
+### 14. 仪表盘统计
+- **GET** `/api/admin/stat/overview`
+- 响应示例：
+```json
+{ "code": 0, "message": "ok", "data": {
+  "total": { "videos": 24, "users": 3, "comments": 7, "categories": 6 },
+  "videosByCategory": [ { "name": "电视剧", "value": 4 }, { "name": "电影", "value": 4 } ],
+  "recent7": [ { "day": "2026-12-03", "value": 24 } ]
+} }
+```
+
+---
+
+## 三、接口测试记录（2026-12-03 实测）
+
+| 序号 | 接口 | 方法 | 结果 |
+| --- | --- | --- | --- |
+| 1 | /api/categories | GET | ✅ code=0，返回 6 个分类 |
+| 2 | /api/videos/list | GET | ✅ code=0，total=24 |
+| 3 | /api/videos/detail?id=1 | GET | ✅ code=0，含 related 数组 |
+| 4 | /api/videos/search?kw=流浪地球 | GET | ✅ code=0，命中 1 条 |
+| 5 | /api/admin/video/list（无 token） | GET | ✅ code=401 拦截成功 |
+| 6 | /api/user/login | POST | ✅ code=0，返回 token |
+| 7 | /api/admin/stat/overview（带 token） | GET | ✅ code=0，图表真实数据 |
+| 8 | /api/user/register | POST | ✅ code=0，userId=4 |

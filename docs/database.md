@@ -1,0 +1,96 @@
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-03 -->
+# 数据库文档
+
+## 1. 数据库概况
+
+- 数据库类型：SQLite（Node.js 内置 `node:sqlite`，无需额外依赖）
+- 数据库文件：`backend/db/yyt-video.db`
+- 建表脚本：`backend/db/yyt-schema.sql`
+- 测试数据：`backend/db/yyt-seed.sql`
+- 初始化命令：`cd backend && npm run db:init`（删除旧库，按 SQL 重建并导入测试数据）
+
+## 2. 实体关系（ER）
+
+```
+yyt_category (1) ──< (N) yyt_video ──< (N) yyt_comment >── (1) yyt_user
+```
+
+- 一个分类下有多个视频；一个视频属于一个分类
+- 一个视频下有多条评论；一个用户可发表多条评论
+
+## 3. 数据表结构
+
+### 3.1 yyt_category 分类表
+
+| 字段 | 类型 | 约束 | 说明 |
+| --- | --- | --- | --- |
+| category_id | INTEGER | PRIMARY KEY AUTOINCREMENT | 主键 |
+| category_name | TEXT | NOT NULL UNIQUE | 分类名称 |
+| category_desc | TEXT | | 分类描述 |
+| create_time | TEXT | NOT NULL DEFAULT | 创建时间 |
+
+测试数据：电视剧、电影、综艺、动漫、纪录片、短剧（6 条）。
+
+### 3.2 yyt_user 用户表
+
+| 字段 | 类型 | 约束 | 说明 |
+| --- | --- | --- | --- |
+| user_id | INTEGER | PRIMARY KEY AUTOINCREMENT | 主键 |
+| username | TEXT | NOT NULL UNIQUE | 用户名 |
+| password | TEXT | NOT NULL | scrypt$盐$哈希 加密存储 |
+| nickname | TEXT | | 昵称 |
+| avatar | TEXT | DEFAULT '' | 头像路径 |
+| phone | TEXT | | 手机号 |
+| email | TEXT | | 邮箱 |
+| role | TEXT | NOT NULL DEFAULT 'user' | user / admin |
+| create_time | TEXT | NOT NULL DEFAULT | 注册时间 |
+
+测试数据（密码均为 `123456`）：
+| username | nickname | role |
+| --- | --- | --- |
+| yytadmin | 管理员 | admin |
+| yanyutong | 雨桐 | user |
+| testuser | 测试用户 | user |
+
+### 3.3 yyt_video 视频表
+
+| 字段 | 类型 | 约束 | 说明 |
+| --- | --- | --- | --- |
+| video_id | INTEGER | PRIMARY KEY AUTOINCREMENT | 主键 |
+| title | TEXT | NOT NULL | 标题 |
+| category_id | INTEGER | NOT NULL FK | 分类 id |
+| cover | TEXT | DEFAULT '' | 封面图路径 |
+| description | TEXT | DEFAULT '' | 简介 |
+| duration | TEXT | DEFAULT '' | 时长 |
+| area | TEXT | DEFAULT '' | 地区 |
+| year | INTEGER | DEFAULT 2026 | 年份 |
+| tags | TEXT | DEFAULT '' | 标签（逗号分隔） |
+| hot | INTEGER | DEFAULT 0 | 1=重磅热播 |
+| views | INTEGER | DEFAULT 0 | 播放量 |
+| create_time | TEXT | NOT NULL DEFAULT | 创建时间 |
+
+测试数据：24 条，覆盖 6 个分类各 4 条，其中 8 条为重磅热播（对应首页轮播与推荐）。
+
+### 3.4 yyt_comment 评论表
+
+| 字段 | 类型 | 约束 | 说明 |
+| --- | --- | --- | --- |
+| comment_id | INTEGER | PRIMARY KEY AUTOINCREMENT | 主键 |
+| video_id | INTEGER | NOT NULL FK | 视频 id |
+| user_id | INTEGER | NOT NULL FK | 用户 id |
+| content | TEXT | NOT NULL | 评论内容 |
+| create_time | TEXT | NOT NULL DEFAULT | 评论时间 |
+
+测试数据：7 条，关联不同视频与用户。
+
+## 4. 重建数据库步骤
+
+```bash
+cd backend
+npm install
+npm run db:init
+# 输出：yyt_category: 6 rows / yyt_user: 3 rows / yyt_video: 24 rows / yyt_comment: 7 rows
+npm start
+```
+
+执行顺序：yyt-schema.sql（建表 + 索引）→ yyt-seed.sql（测试数据）。
