@@ -10,10 +10,13 @@ const yytDbPath = path.join(__dirname, 'yyt-video.db');
 const yytSchema = fs.readFileSync(path.join(__dirname, 'yyt-schema.sql'), 'utf8');
 const yytSeed = fs.readFileSync(path.join(__dirname, 'yyt-seed.sql'), 'utf8');
 
-// 删除旧库重建
-if (fs.existsSync(yytDbPath)) fs.unlinkSync(yytDbPath);
-
+// 打开数据库，用 DROP TABLE 方式重建（不删除文件，兼容受限环境）
 const yytDb = new DatabaseSync(yytDbPath);
+for (const table of ['yyt_comment', 'yyt_video', 'yyt_user', 'yyt_category']) {
+  yytDb.exec(`DROP TABLE IF EXISTS ${table}`);
+}
+// 清理自增序列，保证重建后 id 从 1 开始
+yytDb.exec("DELETE FROM sqlite_sequence WHERE name IN ('yyt_category','yyt_user','yyt_video','yyt_comment')");
 yytDb.exec(yytSchema);
 yytDb.exec(yytSeed);
 
