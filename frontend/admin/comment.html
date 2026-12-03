@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-03 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>评论管理 - 腾讯视频后台</title>
+  <link rel="stylesheet" href="../css/yyt-main.css">
+</head>
+<body>
+  <div id="yyt-admin-layout"></div>
+  <main class="yyt-main yyt-container" style="padding-top:90px">
+    <h1 style="color:#fff;font-size:24px;margin-bottom:24px">评论管理</h1>
+    <div class="yyt-toolbar">
+      <input type="text" id="yyt-search-kw" placeholder="搜索关键词...">
+      <button class="yyt-btn-primary" id="yyt-search-btn">搜索</button>
+      <button class="yyt-btn-ghost" id="yyt-add-btn">+ 新增</button>
+    </div>
+    <div id="yyt-table-box"></div>
+    <div class="yyt-pagination" id="yyt-pagination"></div>
+    <footer class="yyt-footer"><p>腾讯视频（仿）后台 · 闫雨桐 24001010730</p></footer>
+  </main>
+  <script src="../js/yyt-common.js"></script>
+  <script src="yyt-admin-common.js"></script>
+  <script>
+    const YYT_COLUMNS = [{"key":"comment_id","title":"ID"},{"key":"video_id","title":"视频ID"},{"key":"user_id","title":"用户ID"},{"key":"content","title":"评论内容"},{"key":"create_time","title":"评论时间"}];
+    const YYT_FIELDS = [{"key":"video_id","label":"视频ID","type":"number","required":true},{"key":"user_id","label":"用户ID","type":"number","required":true},{"key":"content","label":"评论内容","required":true}];
+    const YYT_ID_KEY = 'comment_id';
+    const YYT_SIZE = 10;
+    let yytPage = 1, yytKw = '';
+
+    async function yytLoad() {
+      const r = await yytAdminFetch('/comment/list?page=' + yytPage + '&size=' + YYT_SIZE + '&kw=' + encodeURIComponent(yytKw));
+      if (r.code !== 0) return;
+      yytRenderTable('yyt-table-box', YYT_COLUMNS, r.data.list, { edit: yytEdit, del: yytDel });
+      yytRenderPagination('yyt-pagination', r.data.page, r.data.total, r.data.size, p => { yytPage = p; yytLoad(); });
+    }
+
+    function yytEdit(id) {
+      yytAdminFetch('/comment/detail?id=' + id).then(r => {
+        if (r.code !== 0) return alert(r.message);
+        const fields = YYT_FIELDS.map(f => ({ ...f, value: r.data[f.key] ?? '' }));
+        yytOpenForm('编辑评论管理', fields, async data => {
+          const res = await yytAdminFetch('/comment/' + id, { method: 'PUT', body: JSON.stringify(data) });
+          if (res.code === 0) { yytLoad(); return true; }
+          alert(res.message); return false;
+        });
+      });
+    }
+
+    function yytDel(id) {
+      yytAdminFetch('/comment/' + id, { method: 'DELETE' }).then(r => {
+        if (r.code === 0) yytLoad(); else alert(r.message);
+      });
+    }
+
+    if (yytAdminInit('comment.html')) {
+      yytLoad();
+      document.getElementById('yyt-search-btn').onclick = () => { yytKw = document.getElementById('yyt-search-kw').value.trim(); yytPage = 1; yytLoad(); };
+      document.getElementById('yyt-search-kw').onkeydown = e => { if (e.key === 'Enter') document.getElementById('yyt-search-btn').click(); };
+      document.getElementById('yyt-add-btn').onclick = () => {
+        yytOpenForm('新增评论管理', YYT_FIELDS, async data => {
+          const res = await yytAdminFetch('/comment/add', { method: 'POST', body: JSON.stringify(data) });
+          if (res.code === 0) { yytLoad(); return true; }
+          alert(res.message); return false;
+        });
+      };
+    }
+  </script>
+</body>
+</html>

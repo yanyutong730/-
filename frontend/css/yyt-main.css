@@ -281,3 +281,14 @@ button { cursor: pointer; }
 .yyt-empty { text-align: center; padding: 80px 20px; color: var(--yyt-muted); }
 .yyt-empty .yyt-icon { font-size: 48px; display: block; margin-bottom: 16px; }
 .yyt-loading { text-align: center; padding: 60px; color: var(--yyt-muted); }
+
+/* ========== 后台管理表格 ========== */
+.yyt-table { width: 100%; border-collapse: collapse; background: var(--yyt-panel); border-radius: 8px; overflow: hidden; }
+.yyt-table th { padding: 12px 14px; text-align: left; color: #bbb; font-size: 13px; font-weight: 600; background: #212125; border-bottom: 1px solid rgba(255,255,255,.08); white-space: nowrap; }
+.yyt-table td { padding: 11px 14px; color: #ccc; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,.05); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yyt-table tr:hover td { background: rgba(255,255,255,.03); }
+.yyt-mini-btn { padding: 5px 12px; border: 1px solid rgba(255,255,255,.2); border-radius: 5px; background: transparent; color: #ddd; font-size: 12px; margin-right: 6px; transition: all .3s ease; }
+.yyt-mini-btn:hover { border-color: var(--yyt-orange); color: var(--yyt-orange); }
+.yyt-mini-btn.yyt-del:hover { border-color: #e5484d; color: #e5484d; }
+.yyt-toolbar { display: flex; gap: 10px; margin-bottom: 18px; align-items: center; }
+.yyt-toolbar input { flex: 1; max-width: 360px; height: 38px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: var(--yyt-card); color: #fff; padding: 0 14px; }

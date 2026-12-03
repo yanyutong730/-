@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-03 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>视频管理 - 腾讯视频后台</title>
+  <link rel="stylesheet" href="../css/yyt-main.css">
+</head>
+<body>
+  <div id="yyt-admin-layout"></div>
+  <main class="yyt-main yyt-container" style="padding-top:90px">
+    <h1 style="color:#fff;font-size:24px;margin-bottom:24px">视频管理</h1>
+    <div class="yyt-toolbar">
+      <input type="text" id="yyt-search-kw" placeholder="搜索关键词...">
+      <button class="yyt-btn-primary" id="yyt-search-btn">搜索</button>
+      <button class="yyt-btn-ghost" id="yyt-add-btn">+ 新增</button>
+    </div>
+    <div id="yyt-table-box"></div>
+    <div class="yyt-pagination" id="yyt-pagination"></div>
+    <footer class="yyt-footer"><p>腾讯视频（仿）后台 · 闫雨桐 24001010730</p></footer>
+  </main>
+  <script src="../js/yyt-common.js"></script>
+  <script src="yyt-admin-common.js"></script>
+  <script>
+    const YYT_COLUMNS = [{"key":"video_id","title":"ID"},{"key":"title","title":"标题"},{"key":"category_name","title":"分类"},{"key":"duration","title":"时长"},{"key":"year","title":"年份"},{"key":"views","title":"播放量"},{"key":"hot","title":"热播"}];
+    const YYT_FIELDS = [{"key":"title","label":"标题","required":true},{"key":"category_id","label":"分类ID","type":"number","required":true},{"key":"cover","label":"封面路径","placeholder":"images/1.jpg"},{"key":"description","label":"简介"},{"key":"duration","label":"时长","placeholder":"45分钟"},{"key":"area","label":"地区"},{"key":"year","label":"年份","type":"number","value":"2026"},{"key":"tags","label":"标签","placeholder":"古装,热播"},{"key":"hot","label":"热播(0/1)","type":"number","value":"0"},{"key":"views","label":"播放量","type":"number","value":"0"}];
+    const YYT_ID_KEY = 'video_id';
+    const YYT_SIZE = 10;
+    let yytPage = 1, yytKw = '';
+
+    async function yytLoad() {
+      const r = await yytAdminFetch('/video/list?page=' + yytPage + '&size=' + YYT_SIZE + '&kw=' + encodeURIComponent(yytKw));
+      if (r.code !== 0) return;
+      yytRenderTable('yyt-table-box', YYT_COLUMNS, r.data.list, { edit: yytEdit, del: yytDel });
+      yytRenderPagination('yyt-pagination', r.data.page, r.data.total, r.data.size, p => { yytPage = p; yytLoad(); });
+    }
+
+    function yytEdit(id) {
+      yytAdminFetch('/video/detail?id=' + id).then(r => {
+        if (r.code !== 0) return alert(r.message);
+        const fields = YYT_FIELDS.map(f => ({ ...f, value: r.data[f.key] ?? '' }));
+        yytOpenForm('编辑视频管理', fields, async data => {
+          const res = await yytAdminFetch('/video/' + id, { method: 'PUT', body: JSON.stringify(data) });
+          if (res.code === 0) { yytLoad(); return true; }
+          alert(res.message); return false;
+        });
+      });
+    }
+
+    function yytDel(id) {
+      yytAdminFetch('/video/' + id, { method: 'DELETE' }).then(r => {
+        if (r.code === 0) yytLoad(); else alert(r.message);
+      });
+    }
+
+    if (yytAdminInit('video.html')) {
+      yytLoad();
+      document.getElementById('yyt-search-btn').onclick = () => { yytKw = document.getElementById('yyt-search-kw').value.trim(); yytPage = 1; yytLoad(); };
+      document.getElementById('yyt-search-kw').onkeydown = e => { if (e.key === 'Enter') document.getElementById('yyt-search-btn').click(); };
+      document.getElementById('yyt-add-btn').onclick = () => {
+        yytOpenForm('新增视频管理', YYT_FIELDS, async data => {
+          const res = await yytAdminFetch('/video/add', { method: 'POST', body: JSON.stringify(data) });
+          if (res.code === 0) { yytLoad(); return true; }
+          alert(res.message); return false;
+        });
+      };
+    }
+  </script>
+</body>
+</html>

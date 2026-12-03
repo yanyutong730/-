@@ -61,6 +61,10 @@ router.delete('/video/:id', (req, res) => {
 
 // ============ 分类管理 ============
 router.get('/category/list', (req, res) => yytPageList(req, res, 'yyt_category', '*', ['category_name']));
+router.get('/category/detail', (req, res) => {
+  const row = yytDb.prepare('SELECT * FROM yyt_category WHERE category_id = ?').get(parseInt(req.query.id));
+  row ? yytOk(res, row) : yytFail(res, 404, '分类不存在');
+});
 router.post('/category/add', (req, res) => {
   const { category_name, category_desc } = req.body || {};
   if (!category_name) return yytFail(res, 400, '分类名称必填');
@@ -87,6 +91,10 @@ router.delete('/category/:id', (req, res) => {
 });
 
 // ============ 用户管理 ============
+router.get('/user/detail', (req, res) => {
+  const row = yytDb.prepare('SELECT user_id, username, nickname, phone, email, role FROM yyt_user WHERE user_id = ?').get(parseInt(req.query.id));
+  row ? yytOk(res, row) : yytFail(res, 404, '用户不存在');
+});
 router.get('/user/list', (req, res) =>
   yytPageList(req, res, 'yyt_user', 'user_id, username, nickname, avatar, phone, email, role, create_time', ['username', 'nickname', 'phone', 'email']));
 router.post('/user/add', (req, res) => {
@@ -117,6 +125,10 @@ router.delete('/user/:id', (req, res) => {
 });
 
 // ============ 评论管理 ============
+router.get('/comment/detail', (req, res) => {
+  const row = yytDb.prepare('SELECT * FROM yyt_comment WHERE comment_id = ?').get(parseInt(req.query.id));
+  row ? yytOk(res, row) : yytFail(res, 404, '评论不存在');
+});
 router.get('/comment/list', (req, res) =>
   yytPageList(req, res, 'yyt_comment', 'comment_id, video_id, user_id, content, create_time', ['content']));
 router.post('/comment/add', (req, res) => {

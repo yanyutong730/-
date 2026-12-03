@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-03 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>仪表盘 - 腾讯视频后台</title>
+  <link rel="stylesheet" href="../css/yyt-main.css">
+</head>
+<body>
+  <div id="yyt-admin-layout"></div>
+  <main class="yyt-main yyt-container" style="padding-top:90px">
+    <h1 style="color:#fff;font-size:24px;margin-bottom:24px">数据仪表盘</h1>
+    <div class="yyt-profile-grid" id="yyt-stat-cards"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px">
+      <div style="background:var(--yyt-panel);padding:20px;border-radius:10px">
+        <h3 style="color:#ddd;font-size:16px;margin-bottom:12px">各分类视频数量</h3>
+        <div id="yyt-chart-category" style="height:320px"></div>
+      </div>
+      <div style="background:var(--yyt-panel);padding:20px;border-radius:10px">
+        <h3 style="color:#ddd;font-size:16px;margin-bottom:12px">新增视频趋势</h3>
+        <div id="yyt-chart-trend" style="height:320px"></div>
+      </div>
+    </div>
+    <footer class="yyt-footer"><p>腾讯视频（仿）后台 · 闫雨桐 24001010730 · 图表数据来自统计接口</p></footer>
+  </main>
+  <script src="../js/yyt-common.js"></script>
+  <script src="yyt-admin-common.js"></script>
+  <script src="../js/yyt-echarts.min.js"></script>
+  <script>
+    if (yytAdminInit('index.html')) {
+      (async () => {
+        const r = await yytAdminFetch('/stat/overview');
+        if (r.code !== 0) return;
+        const d = r.data;
+        // 统计卡片
+        document.getElementById('yyt-stat-cards').innerHTML = [
+          ['视频总数', d.total.videos], ['用户总数', d.total.users],
+          ['评论总数', d.total.comments], ['分类总数', d.total.categories]
+        ].map(([label, val]) => `<div class="yyt-stat-card"><strong>${val}</strong><span>${label}</span></div>`).join('');
+
+        // 图表1：各分类数量（接口真实数据）
+        echarts.init(document.getElementById('yyt-chart-category')).setOption({
+          backgroundColor: 'transparent',
+          tooltip: { trigger: 'axis' },
+          xAxis: { type: 'category', data: d.videosByCategory.map(x => x.name), axisLabel: { color: '#999' }, axisLine: { lineStyle: { color: '#444' } } },
+          yAxis: { type: 'value', axisLabel: { color: '#999' }, splitLine: { lineStyle: { color: '#333' } } },
+          series: [{ type: 'bar', data: d.videosByCategory.map(x => x.value), itemStyle: { color: '#ff5c38', borderRadius: [4,4,0,0] }, barWidth: '45%' }]
+        });
+
+        // 图表2：新增趋势（接口真实数据）
+        echarts.init(document.getElementById('yyt-chart-trend')).setOption({
+          backgroundColor: 'transparent',
+          tooltip: { trigger: 'axis' },
+          xAxis: { type: 'category', data: d.recent7.map(x => x.day), axisLabel: { color: '#999' }, axisLine: { lineStyle: { color: '#444' } } },
+          yAxis: { type: 'value', axisLabel: { color: '#999' }, splitLine: { lineStyle: { color: '#333' } } },
+          series: [{ type: 'line', data: d.recent7.map(x => x.value), smooth: true, symbolSize: 8,
+            itemStyle: { color: '#ff8a3d' }, lineStyle: { color: '#ff5c38', width: 3 },
+            areaStyle: { color: 'rgba(255,92,56,.2)' } }]
+        });
+      })();
+    }
+  </script>
+</body>
+</html>
