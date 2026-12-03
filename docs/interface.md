@@ -169,3 +169,27 @@
 | 6 | /api/user/login | POST | ✅ code=0，返回 token |
 | 7 | /api/admin/stat/overview（带 token） | GET | ✅ code=0，图表真实数据 |
 | 8 | /api/user/register | POST | ✅ code=0，userId=4 |
+
+## 四、阶段 4 补充测试记录（2026-12-03）
+
+| 序号 | 接口 | 方法 | 结果 |
+| --- | --- | --- | --- |
+| 9 | /api/admin/video/list | GET | ✅ code=0，分页返回 |
+| 10 | /api/admin/category/list | GET | ✅ code=0，6 个分类 |
+| 11 | /api/admin/user/list | GET | ✅ code=0，用户列表 |
+| 12 | /api/admin/comment/list | GET | ✅ code=0，评论列表 |
+| 13 | /api/admin/category/detail?id=1 | GET | ✅ code=0，编辑回填数据 |
+| 14 | /api/admin/user/detail?id=1 | GET | ✅ code=0 |
+| 15 | /api/admin/comment/detail?id=1 | GET | ✅ code=0 |
+| 16 | /api/admin/stat/overview | GET | ✅ code=0，图表真实数据 |
+| 17 | /api/admin/category/add → put → delete | POST/PUT/DELETE | ✅ 新增ID=7、修改、删除全部成功 |
+| 18 | /api/admin/category/list（无 token） | GET | ✅ code=401 拦截 |
+| 19 | /api/admin/category/list（普通用户 token） | GET | ✅ code=403 拦截 |
+
+### 后台 detail 接口补充
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/admin/category/detail?id=1` | 分类详情（编辑回填） |
+| GET | `/api/admin/user/detail?id=1` | 用户详情（不含密码） |
+| GET | `/api/admin/comment/detail?id=1` | 评论详情（编辑回填） |
