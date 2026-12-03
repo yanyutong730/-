@@ -1,0 +1,13 @@
+{
+  "name": "yyt-video-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "腾讯视频三级项目后端 - Express + SQLite",
+  "scripts": {
+    "start": "node --no-warnings app.js",
+    "db:init": "node --no-warnings db/yyt-init.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
