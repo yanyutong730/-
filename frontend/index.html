@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-03 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>腾讯视频 - 首页</title>
+  <link rel="stylesheet" href="css/yyt-main.css">
+</head>
+<body>
+  <canvas id="yyt-canvas"></canvas>
+
+  <!-- 页头 -->
+  <header class="yyt-header">
+    <a href="index.html" class="yyt-logo"><span class="yyt-logo-mark">腾</span>腾讯视频</a>
+    <form class="yyt-search" id="yyt-search-form">
+      <input type="text" id="yyt-search-input" placeholder="搜索你感兴趣的视频" autocomplete="off">
+      <button type="submit" class="yyt-search-btn" aria-label="搜索"><i class="yyt-icon">&#xe611;</i></button>
+    </form>
+    <nav class="yyt-header-right">
+      <a href="#" class="yyt-btn-vip">VIP会员</a>
+      <a href="#" class="yyt-header-link"><i class="yyt-icon">&#xe609;</i>频道</a>
+      <a href="#" class="yyt-header-link"><i class="yyt-icon">&#xe611;</i>历史</a>
+      <a href="profile.html" class="yyt-header-link"><i class="yyt-icon">&#xe61f;</i>我的</a>
+      <div id="yyt-auth-area" style="display:flex;align-items:center;gap:16px"></div>
+    </nav>
+  </header>
+
+  <!-- 左侧固定导航 -->
+  <aside class="yyt-sidebar">
+    <a href="index.html" class="yyt-side-item yyt-active"><i class="yyt-icon">&#xe609;</i>首页</a>
+    <a href="#" class="yyt-side-item"><i class="yyt-icon">&#xe672;</i>VIP会员</a>
+    <div class="yyt-side-divider"></div>
+    <a href="tv.html" class="yyt-side-item"><i class="yyt-icon">&#xe611;</i>电视剧</a>
+    <a href="movie.html" class="yyt-side-item"><i class="yyt-icon">&#xe605;</i>电影</a>
+    <a href="variety.html" class="yyt-side-item"><i class="yyt-icon">&#xe781;</i>综艺</a>
+    <a href="tv.html?category=动漫" class="yyt-side-item"><i class="yyt-icon">&#xe790;</i>动漫</a>
+    <a href="tv.html?category=少儿" class="yyt-side-item"><i class="yyt-icon">&#xe61e;</i>少儿</a>
+    <a href="tv.html?category=NBA" class="yyt-side-item"><i class="yyt-icon">&#xe61f;</i>NBA</a>
+    <a href="tv.html?category=短剧" class="yyt-side-item"><i class="yyt-icon">&#xe672;</i>短剧</a>
+    <div class="yyt-side-divider"></div>
+    <a href="tv.html?category=纪录片" class="yyt-side-item"><i class="yyt-icon">&#xe609;</i>纪录片</a>
+    <a href="tv.html?category=体育" class="yyt-side-item"><i class="yyt-icon">&#xe611;</i>体育</a>
+  </aside>
+
+  <!-- 主体 -->
+  <main class="yyt-main">
+    <!-- 轮播 Banner -->
+    <div class="yyt-banner" id="yyt-banner"></div>
+    <div class="yyt-banner-thumbs" id="yyt-banner-thumbs"></div>
+
+    <div class="yyt-container">
+      <!-- 重磅热播 -->
+      <section class="yyt-section">
+        <div class="yyt-section-head">
+          <h2 class="yyt-section-title">重磅热播</h2>
+          <div class="yyt-tabs" id="yyt-hot-tabs">
+            <a class="yyt-tab yyt-active" data-value="0">全部</a>
+            <a class="yyt-tab" data-value="1">电视剧</a>
+            <a class="yyt-tab" data-value="2">电影</a>
+            <a class="yyt-tab" data-value="3">综艺</a>
+            <a class="yyt-tab" data-value="4">动漫</a>
+          </div>
+          <a href="tv.html" class="yyt-section-more">更多 ></a>
+        </div>
+        <div class="yyt-hot-grid" id="yyt-hot-grid"></div>
+      </section>
+
+      <!-- 为你推荐 -->
+      <section class="yyt-section">
+        <div class="yyt-section-head">
+          <h2 class="yyt-section-title">为你推荐</h2>
+          <div class="yyt-tabs" id="yyt-rec-tabs">
+            <a class="yyt-tab yyt-active" data-value="">全部</a>
+            <a class="yyt-tab" data-value="旅行节目">旅行节目</a>
+            <a class="yyt-tab" data-value="美食文化">美食文化</a>
+            <a class="yyt-tab" data-value="职场节目">职场节目</a>
+            <a class="yyt-tab" data-value="体育赛事">体育赛事</a>
+            <a class="yyt-tab" data-value="喜剧表演">喜剧表演</a>
+            <a class="yyt-tab" data-value="脱口秀">脱口秀</a>
+          </div>
+        </div>
+        <div class="yyt-card-grid" id="yyt-rec-grid"></div>
+      </section>
+
+      <!-- 页脚 -->
+      <footer class="yyt-footer">
+        <div class="yyt-footer-links">
+          <a href="about.html">关于我们</a><a href="about.html">帮助中心</a>
+          <a href="about.html">用户协议</a><a href="about.html">隐私政策</a>
+        </div>
+        <p>腾讯视频（仿） · 高级网页设计 I 三级项目 · 闫雨桐 24001010730</p>
+        <p>本项目仅用于课程学习，所有素材均为本地资源</p>
+      </footer>
+    </div>
+  </main>
+  <a href="#" id="yyt-back-top" class="yyt-btn-ghost" style="position:fixed;right:24px;bottom:32px;opacity:0;transition:opacity .3s ease;border-radius:50%;width:42px;height:42px;padding:0">↑</a>
+
+  <script src="js/yyt-common.js"></script>
+  <script>
+    // 搜索提交
+    document.getElementById('yyt-search-form').onsubmit = (e) => {
+      e.preventDefault();
+      const kw = document.getElementById('yyt-search-input').value.trim();
+      if (kw) { yytSaveHistory(kw); location.href = 'search.html?kw=' + encodeURIComponent(kw); }
+    };
+
+    (async () => {
+      const cat = await yytFetch('/categories');
+      const hot = await yytFetch('/videos/list?page=1&size=12&hot=1');
+      const rec = await yytFetch('/videos/list?page=1&size=20');
+      const banners = hot.data.list.slice(0, 5);
+
+      // 轮播图（效果1）
+      yytInitBanner(banners, 'yyt-banner-thumbs');
+      const thumbsBox = document.getElementById('yyt-banner-thumbs');
+      thumbsBox.innerHTML = banners.map((v, i) =>
+        `<div class="yyt-banner-thumb${i === 0 ? ' yyt-active' : ''}" data-id="${v.video_id}">
+           <img src="${v.cover}" alt=""><span>${v.title}</span>
+         </div>`).join('');
+      // 重新绑定缩略图点击（DOM 生成后）
+      document.querySelectorAll('.yyt-banner-thumb').forEach((el, i) => {
+        el.onclick = () => {
+          document.querySelectorAll('.yyt-banner-slide').forEach((s, j) => s.classList.toggle('yyt-active', i === j));
+          document.querySelectorAll('.yyt-banner-dots .yyt-dot').forEach((d, j) => d.classList.toggle('yyt-active', i === j));
+          document.querySelectorAll('.yyt-banner-thumb').forEach((t, j) => t.classList.toggle('yyt-active', i === j));
+        };
+      });
+
+      // 重磅热播卡片
+      const renderHot = (items) => {
+        document.getElementById('yyt-hot-grid').innerHTML = items.map(v => `
+          <a class="yyt-card yyt-fade-in" href="detail.html?id=${v.video_id}">
+            <div class="yyt-card-cover">
+              <img src="${v.cover}" alt="${v.title}" loading="lazy">
+              <span class="yyt-card-badge">限免中</span>
+              <span class="yyt-card-duration">${v.duration}</span>
+            </div>
+            <div class="yyt-card-title">${v.title}</div>
+            <div class="yyt-card-sub">${v.category_name} · ${v.tags}</div>
+          </a>`).join('') || '<div class="yyt-empty">暂无内容</div>';
+      };
+      renderHot(hot.data.list);
+
+      // tab 切换（效果2）
+      yytInitTabs('yyt-hot-tabs', async (val) => {
+        const r = await yytFetch('/videos/list?page=1&size=8' + (val ? '&categoryId=' + val : '&hot=1'));
+        renderHot(r.data.list);
+      });
+
+      // 为你推荐
+      const renderRec = (items) => {
+        document.getElementById('yyt-rec-grid').innerHTML = items.map(yytCardHtml).join('') || '<div class="yyt-empty">暂无内容</div>';
+      };
+      renderRec(rec.data.list);
+      yytInitTabs('yyt-rec-tabs', async (val) => {
+        if (!val) return renderRec(rec.data.list);
+        const r = await yytFetch('/videos/search?kw=' + encodeURIComponent(val));
+        renderRec(r.data.list);
+      });
+
+      // 搜索历史提示（localStorage）
+      const history = yytGetHistory();
+      if (history.length) document.getElementById('yyt-search-input').placeholder = '搜索：' + history[0];
+    })();
+  </script>
+</body>
+</html>

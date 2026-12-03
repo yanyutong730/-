@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-03 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>综艺 - 腾讯视频</title>
+  <link rel="stylesheet" href="css/yyt-main.css">
+</head>
+<body>
+  <canvas id="yyt-canvas"></canvas>
+  <header class="yyt-header">
+    <a href="index.html" class="yyt-logo"><span class="yyt-logo-mark">腾</span>腾讯视频</a>
+    <form class="yyt-search" id="yyt-search-form">
+      <input type="text" id="yyt-search-input" placeholder="搜索你感兴趣的视频">
+      <button type="submit" class="yyt-search-btn"><i class="yyt-icon">&#xe611;</i></button>
+    </form>
+    <nav class="yyt-header-right">
+      <a href="#" class="yyt-btn-vip">VIP会员</a>
+      <a href="profile.html" class="yyt-header-link"><i class="yyt-icon">&#xe61f;</i>我的</a>
+      <div id="yyt-auth-area" style="display:flex;align-items:center;gap:16px"></div>
+    </nav>
+  </header>
+  <aside class="yyt-sidebar">
+    <a href="index.html" class="yyt-side-item"><i class="yyt-icon">&#xe609;</i>首页</a>
+    <a href="#" class="yyt-side-item"><i class="yyt-icon">&#xe672;</i>VIP会员</a>
+    <div class="yyt-side-divider"></div>
+    <a href="tv.html" class="yyt-side-item"><i class="yyt-icon">&#xe611;</i>电视剧</a>
+    <a href="movie.html" class="yyt-side-item"><i class="yyt-icon">&#xe605;</i>电影</a>
+    <a href="variety.html" class="yyt-side-item yyt-active"><i class="yyt-icon">&#xe781;</i>综艺</a>
+    <a href="search.html" class="yyt-side-item"><i class="yyt-icon">&#xe790;</i>搜索</a>
+  </aside>
+  <main class="yyt-main yyt-container yyt-list-layout">
+    <div class="yyt-section-head">
+      <h2 class="yyt-section-title">综艺</h2>
+      <div class="yyt-tabs" id="yyt-cat-tabs"></div>
+    </div>
+    <div class="yyt-filter-bar">
+      <input type="text" id="yyt-filter-input" placeholder="在当前列表中筛选（效果5：搜索过滤）" style="flex:1;height:40px;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:var(--yyt-card);color:#fff;padding:0 18px">
+      <span id="yyt-result-count" style="color:var(--yyt-muted);font-size:13px"></span>
+    </div>
+    <div class="yyt-card-grid" id="yyt-list-grid"></div>
+    <div class="yyt-pagination" id="yyt-pagination"></div>
+    <footer class="yyt-footer">
+      <p>腾讯视频（仿） · 高级网页设计 I 三级项目 · 闫雨桐 24001010730</p>
+    </footer>
+  </main>
+  <a href="#" id="yyt-back-top" class="yyt-btn-ghost" style="position:fixed;right:24px;bottom:32px;opacity:0;transition:opacity .3s ease;border-radius:50%;width:42px;height:42px;padding:0">↑</a>
+  <script src="js/yyt-common.js"></script>
+  <script>
+    const YYT_CAT_ID = 3;
+    let yytPage = 1, yytTotal = 0;
+    const YYT_SIZE = 15;
+
+    async function yytLoadList(page) {
+      const r = await yytFetch('/videos/list?page=' + page + '&size=' + YYT_SIZE + '&categoryId=' + YYT_CAT_ID);
+      yytTotal = r.data.total;
+      document.getElementById('yyt-list-grid').innerHTML = r.data.list.map(yytCardHtml).join('') || '<div class="yyt-empty">暂无内容</div>';
+      document.getElementById('yyt-result-count').textContent = '共 ' + yytTotal + ' 部';
+      // 分页
+      const pages = Math.ceil(yytTotal / YYT_SIZE);
+      let html = '<button class="yyt-page-btn" data-page="' + (page-1) + '"' + (page<=1?' disabled':'') + '>上一页</button>';
+      for (let i=1; i<=pages; i++) html += '<button class="yyt-page-btn' + (i===page?' yyt-active':'') + '" data-page="' + i + '">' + i + '</button>';
+      html += '<button class="yyt-page-btn" data-page="' + (page+1) + '"' + (page>=pages?' disabled':'') + '>下一页</button>';
+      const pag = document.getElementById('yyt-pagination');
+      pag.innerHTML = html;
+      pag.querySelectorAll('.yyt-page-btn').forEach(b => b.onclick = () => {
+        const n = parseInt(b.dataset.page);
+        if (n >= 1 && n <= pages) { yytPage = n; yytLoadList(n); window.scrollTo({top:0,behavior:'smooth'}); }
+      });
+      // 搜索过滤（效果5）
+      yytInitFilter('yyt-filter-input', '#yyt-list-grid .yyt-card');
+    }
+
+    (async () => {
+      const cats = await yytFetch('/categories');
+      const tabs = document.getElementById('yyt-cat-tabs');
+      tabs.innerHTML = '<a class="yyt-tab yyt-active" data-value="' + YYT_CAT_ID + '">' + '综艺' + '</a>' +
+        cats.data.map(c => '<a class="yyt-tab" data-value="' + c.category_id + '">' + c.category_name + '</a>').join('');
+      yytInitTabs('yyt-cat-tabs', (val) => {
+        // 同分类不做跳转，其他分类跳对应页面或用URL参数
+        location.href = val === '1' ? 'tv.html' : val === '2' ? 'movie.html' : val === '3' ? 'variety.html' : 'tv.html?category=' + val;
+      });
+      yytLoadList(yytPage);
+      document.getElementById('yyt-search-form').onsubmit = (e) => {
+        e.preventDefault();
+        const kw = document.getElementById('yyt-search-input').value.trim();
+        if (kw) { yytSaveHistory(kw); location.href = 'search.html?kw=' + encodeURIComponent(kw); }
+      };
+    })();
+  </script>
+</body>
+</html>

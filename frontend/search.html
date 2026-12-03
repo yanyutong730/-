@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-03 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>搜索 - 腾讯视频</title>
+  <link rel="stylesheet" href="css/yyt-main.css">
+</head>
+<body>
+  <canvas id="yyt-canvas"></canvas>
+  <header class="yyt-header">
+    <a href="index.html" class="yyt-logo"><span class="yyt-logo-mark">腾</span>腾讯视频</a>
+    <form class="yyt-search" id="yyt-search-form">
+      <input type="text" id="yyt-search-input" placeholder="搜索你感兴趣的视频">
+      <button type="submit" class="yyt-search-btn"><i class="yyt-icon">&#xe611;</i></button>
+    </form>
+    <nav class="yyt-header-right">
+      <a href="profile.html" class="yyt-header-link"><i class="yyt-icon">&#xe61f;</i>我的</a>
+      <div id="yyt-auth-area" style="display:flex;align-items:center;gap:16px"></div>
+    </nav>
+  </header>
+  <aside class="yyt-sidebar">
+    <a href="index.html" class="yyt-side-item"><i class="yyt-icon">&#xe609;</i>首页</a>
+    <a href="tv.html" class="yyt-side-item"><i class="yyt-icon">&#xe611;</i>电视剧</a>
+    <a href="movie.html" class="yyt-side-item"><i class="yyt-icon">&#xe605;</i>电影</a>
+    <a href="variety.html" class="yyt-side-item"><i class="yyt-icon">&#xe781;</i>综艺</a>
+  </aside>
+  <main class="yyt-main yyt-container yyt-list-layout">
+    <div class="yyt-section-head">
+      <h2 class="yyt-section-title">搜索结果</h2>
+      <span id="yyt-search-kw" style="color:var(--yyt-muted)"></span>
+    </div>
+    <div class="yyt-filter-bar">
+      <input type="text" id="yyt-filter-input" placeholder="在结果中过滤" style="flex:1;height:40px;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:var(--yyt-card);color:#fff;padding:0 18px">
+      <span id="yyt-result-count" style="color:var(--yyt-muted);font-size:13px"></span>
+    </div>
+    <div id="yyt-history" class="yyt-filter-bar" style="display:none">
+      <span style="color:var(--yyt-muted);font-size:13px">搜索历史：</span>
+    </div>
+    <div class="yyt-card-grid" id="yyt-result-grid"></div>
+    <footer class="yyt-footer"><p>腾讯视频（仿） · 高级网页设计 I 三级项目 · 闫雨桐 24001010730</p></footer>
+  </main>
+  <a href="#" id="yyt-back-top" class="yyt-btn-ghost" style="position:fixed;right:24px;bottom:32px;opacity:0;transition:opacity .3s ease;border-radius:50%;width:42px;height:42px;padding:0">↑</a>
+  <script src="js/yyt-common.js"></script>
+  <script>
+    const kw = new URLSearchParams(location.search).get('kw') || '';
+    document.getElementById('yyt-search-input').value = kw;
+    document.getElementById('yyt-search-kw').textContent = kw ? '“' + kw + '” 的相关视频' : '';
+
+    // 搜索历史展示
+    const history = yytGetHistory();
+    if (history.length && !kw) {
+      const box = document.getElementById('yyt-history');
+      box.style.display = 'flex';
+      box.innerHTML += history.map(h => '<a href="search.html?kw=' + encodeURIComponent(h) + '" class="yyt-filter-item">' + h + '</a>').join('');
+    }
+
+    async function yytDoSearch() {
+      const r = await yytFetch('/videos/search?kw=' + encodeURIComponent(kw));
+      document.getElementById('yyt-result-grid').innerHTML = r.data.list.map(yytCardHtml).join('') ||
+        '<div class="yyt-empty"><i class="yyt-icon">&#xe611;</i>没有找到相关视频，换个关键词试试</div>';
+      document.getElementById('yyt-result-count').textContent = '共 ' + r.data.total + ' 个结果';
+      yytInitFilter('yyt-filter-input', '#yyt-result-grid .yyt-card');
+    }
+    yytDoSearch();
+
+    document.getElementById('yyt-search-form').onsubmit = (e) => {
+      e.preventDefault();
+      const v = document.getElementById('yyt-search-input').value.trim();
+      if (v) { yytSaveHistory(v); location.href = 'search.html?kw=' + encodeURIComponent(v); }
+    };
+  </script>
+</body>
+</html>

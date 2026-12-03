@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-03 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>视频详情 - 腾讯视频</title>
+  <link rel="stylesheet" href="css/yyt-main.css">
+</head>
+<body>
+  <canvas id="yyt-canvas"></canvas>
+  <header class="yyt-header">
+    <a href="index.html" class="yyt-logo"><span class="yyt-logo-mark">腾</span>腾讯视频</a>
+    <form class="yyt-search" id="yyt-search-form">
+      <input type="text" id="yyt-search-input" placeholder="搜索你感兴趣的视频">
+      <button type="submit" class="yyt-search-btn"><i class="yyt-icon">&#xe611;</i></button>
+    </form>
+    <nav class="yyt-header-right">
+      <a href="profile.html" class="yyt-header-link"><i class="yyt-icon">&#xe61f;</i>我的</a>
+      <div id="yyt-auth-area" style="display:flex;align-items:center;gap:16px"></div>
+    </nav>
+  </header>
+  <aside class="yyt-sidebar">
+    <a href="index.html" class="yyt-side-item"><i class="yyt-icon">&#xe609;</i>首页</a>
+    <a href="tv.html" class="yyt-side-item"><i class="yyt-icon">&#xe611;</i>电视剧</a>
+    <a href="movie.html" class="yyt-side-item"><i class="yyt-icon">&#xe605;</i>电影</a>
+    <a href="variety.html" class="yyt-side-item"><i class="yyt-icon">&#xe781;</i>综艺</a>
+  </aside>
+  <main class="yyt-main yyt-container">
+    <div id="yyt-detail-root"></div>
+  </main>
+  <a href="#" id="yyt-back-top" class="yyt-btn-ghost" style="position:fixed;right:24px;bottom:32px;opacity:0;transition:opacity .3s ease;border-radius:50%;width:42px;height:42px;padding:0">↑</a>
+  <script src="js/yyt-common.js"></script>
+  <script>
+    // 效果：URL 传参按 id 加载详情
+    const params = new URLSearchParams(location.search);
+    const videoId = params.get('id') || 1;
+
+    async function yytLoadDetail() {
+      const r = await yytFetch('/videos/detail?id=' + videoId);
+      if (r.code !== 0) {
+        document.getElementById('yyt-detail-root').innerHTML = '<div class="yyt-empty">视频不存在或已下架</div>';
+        return;
+      }
+      const v = r.data;
+      document.title = v.title + ' - 腾讯视频';
+      const comments = await yytFetch('/comments/list?videoId=' + videoId);
+      const fav = JSON.parse(localStorage.getItem('yytFavorites') || '[]'); // 效果4：本地存储收藏
+      document.getElementById('yyt-detail-root').innerHTML = `
+        <div class="yyt-detail-hero yyt-fade-in">
+          <div class="yyt-player" style="background-image:url('${v.cover}')">
+            <div class="yyt-play-circle">▶</div>
+          </div>
+          <div class="yyt-detail-info">
+            <h1>${v.title}</h1>
+            <div class="yyt-detail-meta">
+              <span>${v.category_name}</span><span>${v.year}</span><span>${v.area}</span>
+              <span>${v.duration}</span><span>${v.views.toLocaleString()}次播放</span>
+            </div>
+            <p class="yyt-detail-desc">${v.description}</p>
+            <p class="yyt-detail-desc" style="font-size:13px">标签：${v.tags}</p>
+            <div class="yyt-detail-actions">
+              <button class="yyt-btn-primary" onclick="document.querySelector('.yyt-player').scrollIntoView({behavior:'smooth'})">▶ 立即播放</button>
+              <button class="yyt-btn-ghost" id="yyt-fav-btn">${fav.includes(videoId) ? '★ 已收藏' : '☆ 收藏'}</button>
+              <button class="yyt-btn-ghost" id="yyt-ai-btn">✦ AI 推荐理由</button>
+            </div>
+          </div>
+        </div>
+
+        <section class="yyt-section">
+          <div class="yyt-section-head"><h2 class="yyt-section-title">相关推荐</h2></div>
+          <div class="yyt-card-grid" id="yyt-related-grid"></div>
+        </section>
+
+        <section class="yyt-section">
+          <div class="yyt-section-head"><h2 class="yyt-section-title">评论（${comments.data.length}）</h2></div>
+          <div class="yyt-comment-form">
+            <input type="text" id="yyt-comment-input" placeholder="说点什么吧...">
+            <button class="yyt-btn-primary" id="yyt-comment-submit">发表</button>
+          </div>
+          <div id="yyt-comment-list"></div>
+        </section>
+
+        <section class="yyt-section">
+          <div style="background:var(--yyt-panel);border-radius:10px;padding:24px;border-left:3px solid var(--yyt-orange)">
+            <h3 style="color:#fff;margin-bottom:10px">✦ AI 智能推荐理由</h3>
+            <p id="yyt-ai-reason" style="color:#bbb;line-height:1.8;font-size:13px">点击下方"AI 推荐理由"按钮，由大模型为你生成推荐说明。</p>
+          </div>
+        </section>`;
+
+      document.getElementById('yyt-related-grid').innerHTML = v.related.map(yytCardHtml).join('');
+      document.getElementById('yyt-comment-list').innerHTML = comments.data.map(c => `
+        <div class="yyt-comment-item">
+          <div class="yyt-avatar">${(c.nickname || '游')[0]}</div>
+          <div class="yyt-comment-body"><strong>${c.nickname || '游客'}</strong>
+            <p>${c.content}</p><time>${c.create_time}</time>
+          </div>
+        </div>`).join('') || '<div class="yyt-empty">暂无评论，快来抢沙发吧</div>';
+
+      // 收藏（本地存储）
+      document.getElementById('yyt-fav-btn').onclick = (e) => {
+        let list = JSON.parse(localStorage.getItem('yytFavorites') || '[]');
+        if (list.includes(videoId)) { list = list.filter(x => x !== videoId); e.target.textContent = '☆ 收藏'; }
+        else { list.push(videoId); e.target.textContent = '★ 已收藏'; }
+        localStorage.setItem('yytFavorites', JSON.stringify(list));
+      };
+
+      // 发表评论（需登录）
+      document.getElementById('yyt-comment-submit').onclick = async () => {
+        if (!yytIsLogin()) { alert('请先登录后再发表评论'); location.href = 'login.html'; return; }
+        const input = document.getElementById('yyt-comment-input');
+        if (!input.value.trim()) return;
+        const r = await yytFetch('/comments/add', {
+          method: 'POST', body: JSON.stringify({ videoId: Number(videoId), content: input.value.trim() })
+        });
+        if (r.code === 0) location.reload();
+        else alert(r.message);
+      };
+
+      // AI 推荐理由（LLM 功能入口，阶段5接入真实接口）
+      document.getElementById('yyt-ai-btn').onclick = async () => {
+        const box = document.getElementById('yyt-ai-reason');
+        box.textContent = 'AI 正在思考...';
+        const r = await yytFetch('/ai/recommend', {
+          method: 'POST', body: JSON.stringify({ title: v.title, tags: v.tags, category: v.category_name })
+        });
+        box.textContent = r.code === 0 ? r.data.reason : 'AI 服务暂不可用：' + r.message;
+      };
+    }
+
+    yytLoadDetail();
+    document.getElementById('yyt-search-form').onsubmit = (e) => {
+      e.preventDefault();
+      const kw = document.getElementById('yyt-search-input').value.trim();
+      if (kw) { yytSaveHistory(kw); location.href = 'search.html?kw=' + encodeURIComponent(kw); }
+    };
+  </script>
+</body>
+</html>

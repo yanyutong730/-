@@ -1,0 +1,283 @@
+/*
+ * 姓名：闫雨桐  学号：24001010730  时间：2026-12-03
+ * 腾讯视频三级项目 - 全局样式（所有页面共用）
+ */
+@font-face {
+  font-family: "yyt-iconfont";
+  src: url('../fonts/iconfont.woff2') format('woff2'),
+       url('../fonts/iconfont.woff') format('woff'),
+       url('../fonts/iconfont.ttf') format('truetype');
+}
+.yyt-icon { font-family: "yyt-iconfont" !important; font-style: normal; font-size: 18px; }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --yyt-bg: #0d0d0f;
+  --yyt-panel: #18181b;
+  --yyt-card: #202024;
+  --yyt-orange: #ff5c38;
+  --yyt-text: #e5e5e5;
+  --yyt-muted: #8a8a8f;
+  --yyt-sidebar-w: 168px;
+  --yyt-header-h: 70px;
+}
+body {
+  background: var(--yyt-bg);
+  color: var(--yyt-text);
+  font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  font-size: 14px;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+img { display: block; max-width: 100%; }
+button, input { font-family: inherit; outline: none; }
+button { cursor: pointer; }
+
+/* ========== 页头 ========== */
+.yyt-header {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--yyt-header-h);
+  background: rgba(13,13,15,.92); backdrop-filter: blur(12px);
+  display: flex; align-items: center; padding: 0 28px; z-index: 100;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.yyt-logo { display: flex; align-items: center; gap: 8px; width: calc(var(--yyt-sidebar-w) - 28px); font-size: 20px; font-weight: 700; color: #fff; }
+.yyt-logo-mark {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: linear-gradient(135deg, #ff8a3d, #ff2e5c);
+  display: grid; place-items: center; font-size: 16px; color: #fff; font-weight: 900;
+}
+.yyt-search { position: relative; width: 380px; margin-left: 30px; }
+.yyt-search input {
+  width: 100%; height: 38px; border-radius: 20px; border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.06); color: #fff; padding: 0 42px 0 18px; font-size: 13px;
+  transition: border-color .3s ease, background .3s ease;
+}
+.yyt-search input::placeholder { color: #777; }
+.yyt-search input:focus { border-color: var(--yyt-orange); background: rgba(255,255,255,.1); }
+.yyt-search-btn {
+  position: absolute; right: 4px; top: 4px; width: 30px; height: 30px; border: 0;
+  border-radius: 50%; background: transparent; color: #bbb; font-size: 16px;
+  transition: color .3s ease;
+}
+.yyt-search-btn:hover { color: var(--yyt-orange); }
+.yyt-header-right { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+.yyt-header-link { color: #bbb; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: color .3s ease; }
+.yyt-header-link:hover, .yyt-header-link.yyt-active { color: #fff; }
+.yyt-header-link .yyt-icon { font-size: 17px; }
+.yyt-btn-vip {
+  padding: 6px 14px; border: 1px solid #e8c88a; border-radius: 16px;
+  color: #e8c88a; background: transparent; font-size: 12px;
+  transition: all .3s ease;
+}
+.yyt-btn-vip:hover { background: #e8c88a; color: #111; }
+.yyt-btn-download {
+  padding: 7px 14px; border: 1px solid rgba(255,255,255,.2); border-radius: 16px;
+  color: #ccc; background: transparent; font-size: 12px;
+}
+.yyt-btn-login {
+  padding: 7px 20px; border: 0; border-radius: 18px;
+  background: var(--yyt-orange); color: #fff; font-size: 13px; font-weight: 600;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.yyt-btn-login:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255,92,56,.4); }
+.yyt-user-chip { display: flex; align-items: center; gap: 8px; color: #ddd; font-size: 13px; }
+.yyt-avatar {
+  width: 32px; height: 32px; border-radius: 50%; object-fit: cover;
+  background: linear-gradient(135deg, #ff8a3d, #ff2e5c); display: grid; place-items: center; color: #fff;
+}
+
+/* ========== 左侧固定导航 ========== */
+.yyt-sidebar {
+  position: fixed; left: 0; top: var(--yyt-header-h); bottom: 0; width: var(--yyt-sidebar-w);
+  background: var(--yyt-bg); border-right: 1px solid rgba(255,255,255,.05);
+  padding: 16px 0; z-index: 90; overflow-y: auto;
+}
+.yyt-sidebar::-webkit-scrollbar { width: 4px; }
+.yyt-sidebar::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+.yyt-side-item {
+  display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 22px;
+  color: #a5a5aa; font-size: 14px; transition: all .3s ease; position: relative;
+}
+.yyt-side-item .yyt-icon { font-size: 17px; }
+.yyt-side-item:hover { color: #fff; background: rgba(255,255,255,.04); }
+.yyt-side-item.yyt-active { color: #fff; font-weight: 600; }
+.yyt-side-item.yyt-active::before {
+  content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px;
+  background: var(--yyt-orange); border-radius: 0 3px 3px 0;
+}
+.yyt-side-item.yyt-active .yyt-icon { color: var(--yyt-orange); }
+.yyt-side-divider { height: 1px; background: rgba(255,255,255,.07); margin: 12px 22px; }
+
+/* ========== 主内容区 ========== */
+.yyt-main { margin-left: var(--yyt-sidebar-w); padding-top: var(--yyt-header-h); min-height: 100vh; padding-bottom: 40px; }
+.yyt-container { padding: 0 32px; max-width: 1600px; }
+
+/* ========== 轮播 Banner ========== */
+.yyt-banner { position: relative; height: 420px; margin: 20px 32px 0; border-radius: 10px; overflow: hidden; }
+.yyt-banner-slide {
+  position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease;
+  background-size: cover; background-position: center;
+}
+.yyt-banner-slide.yyt-active { opacity: 1; }
+.yyt-banner-slide::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.5) 45%, transparent 80%),
+              linear-gradient(0deg, rgba(0,0,0,.75), transparent 50%);
+}
+.yyt-banner-copy { position: absolute; left: 48px; bottom: 60px; z-index: 2; max-width: 460px; }
+.yyt-banner-copy h1 { font-size: 34px; color: #fff; margin-bottom: 14px; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.yyt-banner-copy p { color: #ddd; font-size: 14px; line-height: 1.7; margin-bottom: 20px; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+.yyt-btn-play {
+  padding: 12px 30px; border: 0; border-radius: 24px; background: rgba(255,255,255,.18);
+  color: #fff; font-size: 15px; font-weight: 600; backdrop-filter: blur(8px);
+  transition: all .3s ease;
+}
+.yyt-btn-play:hover { background: var(--yyt-orange); transform: scale(1.05); }
+.yyt-banner-dots { position: absolute; bottom: 22px; left: 48px; display: flex; gap: 8px; z-index: 3; }
+.yyt-dot { width: 8px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.4); border: 0; transition: all .3s ease; }
+.yyt-dot.yyt-active { width: 22px; background: var(--yyt-orange); }
+.yyt-banner-thumbs { position: absolute; right: 20px; bottom: 20px; display: flex; gap: 8px; z-index: 3; }
+.yyt-banner-thumb {
+  width: 92px; border-radius: 6px; overflow: hidden; cursor: pointer; opacity: .6;
+  border: 2px solid transparent; transition: all .3s ease; background: #111;
+}
+.yyt-banner-thumb.yyt-active, .yyt-banner-thumb:hover { opacity: 1; border-color: var(--yyt-orange); }
+.yyt-banner-thumb img { width: 100%; height: 54px; object-fit: cover; }
+.yyt-banner-thumb span { display: block; padding: 5px 6px; font-size: 11px; color: #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ========== 栏目通用 ========== */
+.yyt-section { margin-top: 34px; }
+.yyt-section-head { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; }
+.yyt-section-title { font-size: 21px; font-weight: 700; color: #fff; position: relative; padding-left: 12px; }
+.yyt-section-title::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px; background: var(--yyt-orange); border-radius: 2px; }
+.yyt-tabs { display: flex; gap: 22px; overflow-x: auto; }
+.yyt-tabs::-webkit-scrollbar { display: none; }
+.yyt-tab {
+  color: var(--yyt-muted); font-size: 14px; white-space: nowrap; padding-bottom: 6px;
+  border-bottom: 2px solid transparent; transition: all .3s ease;
+}
+.yyt-tab:hover { color: #fff; }
+.yyt-tab.yyt-active { color: var(--yyt-orange); border-bottom-color: var(--yyt-orange); font-weight: 600; }
+.yyt-section-more { margin-left: auto; color: var(--yyt-muted); font-size: 13px; white-space: nowrap; }
+.yyt-section-more:hover { color: var(--yyt-orange); }
+
+/* ========== 视频卡片 ========== */
+.yyt-card-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px 16px; }
+.yyt-hot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 16px; }
+.yyt-card { cursor: pointer; transition: transform .3s ease; }
+.yyt-card:hover { transform: translateY(-6px); }
+.yyt-card-cover { position: relative; border-radius: 8px; overflow: hidden; aspect-ratio: 16/10; background: var(--yyt-card); }
+.yyt-card-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.yyt-card:hover .yyt-card-cover img { transform: scale(1.08); }
+.yyt-card-cover::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(0,0,0,.55), transparent 50%);
+}
+.yyt-card-badge {
+  position: absolute; top: 8px; right: 8px; padding: 3px 7px; border-radius: 4px;
+  font-size: 11px; color: #fff; background: var(--yyt-orange); z-index: 2;
+}
+.yyt-card-badge.yyt-badge-vip { background: #e8c88a; color: #3a2a00; }
+.yyt-card-duration {
+  position: absolute; right: 8px; bottom: 8px; z-index: 2; font-size: 11px; color: #fff;
+  background: rgba(0,0,0,.6); padding: 2px 6px; border-radius: 3px;
+}
+.yyt-card-title {
+  margin-top: 9px; font-size: 14px; color: #e8e8e8; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.yyt-card:hover .yyt-card-title { color: var(--yyt-orange); }
+.yyt-card-sub { margin-top: 4px; font-size: 12px; color: var(--yyt-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ========== 页脚 ========== */
+.yyt-footer { margin: 50px 32px 0; padding: 30px 0; border-top: 1px solid rgba(255,255,255,.07); text-align: center; color: #666; font-size: 12px; line-height: 2; }
+.yyt-footer-links { display: flex; justify-content: center; gap: 20px; margin-bottom: 10px; }
+.yyt-footer-links a:hover { color: var(--yyt-orange); }
+
+/* ========== 列表页 ========== */
+.yyt-list-layout { padding-top: 24px; }
+.yyt-filter-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.yyt-filter-item { padding: 7px 16px; border-radius: 18px; background: var(--yyt-card); color: #bbb; font-size: 13px; transition: all .3s ease; }
+.yyt-filter-item:hover { color: #fff; }
+.yyt-filter-item.yyt-active { background: var(--yyt-orange); color: #fff; }
+.yyt-pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 36px 0; }
+.yyt-page-btn { min-width: 36px; height: 36px; padding: 0 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.12); background: var(--yyt-card); color: #ccc; font-size: 13px; transition: all .3s ease; }
+.yyt-page-btn:hover { border-color: var(--yyt-orange); color: #fff; }
+.yyt-page-btn.yyt-active { background: var(--yyt-orange); border-color: var(--yyt-orange); color: #fff; }
+.yyt-page-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ========== 详情页 ========== */
+.yyt-detail-hero { display: grid; grid-template-columns: 480px 1fr; gap: 32px; margin-top: 24px; }
+.yyt-player {
+  aspect-ratio: 16/10; border-radius: 10px; background: #000 center/cover no-repeat;
+  display: grid; place-items: center; position: relative; overflow: hidden;
+}
+.yyt-player::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.35); }
+.yyt-play-circle {
+  width: 72px; height: 72px; border-radius: 50%; background: rgba(255,255,255,.2);
+  border: 2px solid #fff; display: grid; place-items: center; z-index: 2; color: #fff; font-size: 28px;
+  transition: all .3s ease;
+}
+.yyt-play-circle:hover { background: var(--yyt-orange); border-color: var(--yyt-orange); transform: scale(1.1); }
+.yyt-detail-info h1 { font-size: 28px; color: #fff; margin-bottom: 12px; }
+.yyt-detail-meta { display: flex; gap: 16px; color: var(--yyt-muted); font-size: 13px; margin-bottom: 18px; flex-wrap: wrap; }
+.yyt-detail-meta span { padding: 4px 10px; background: var(--yyt-card); border-radius: 4px; }
+.yyt-detail-desc { color: #bbb; line-height: 1.9; font-size: 14px; margin-bottom: 18px; }
+.yyt-detail-actions { display: flex; gap: 12px; }
+.yyt-btn-primary { padding: 10px 26px; border: 0; border-radius: 20px; background: var(--yyt-orange); color: #fff; font-size: 14px; transition: all .3s ease; }
+.yyt-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255,92,56,.35); }
+.yyt-btn-ghost { padding: 10px 26px; border: 1px solid rgba(255,255,255,.2); border-radius: 20px; background: transparent; color: #ddd; font-size: 14px; transition: all .3s ease; }
+.yyt-btn-ghost:hover { border-color: var(--yyt-orange); color: var(--yyt-orange); }
+.yyt-comment-item { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+.yyt-comment-item .yyt-avatar { width: 36px; height: 36px; font-size: 13px; flex-shrink: 0; }
+.yyt-comment-body strong { color: #ddd; font-size: 13px; }
+.yyt-comment-body p { color: #aaa; margin-top: 5px; font-size: 13px; }
+.yyt-comment-body time { color: #666; font-size: 11px; }
+.yyt-comment-form { display: flex; gap: 10px; margin: 18px 0; }
+.yyt-comment-form input { flex: 1; height: 40px; border-radius: 20px; border: 1px solid rgba(255,255,255,.12); background: var(--yyt-card); color: #fff; padding: 0 18px; }
+
+/* ========== 表单页（登录/注册） ========== */
+.yyt-auth-wrap { min-height: calc(100vh - var(--yyt-header-h)); display: grid; place-items: center; padding: 40px 20px; }
+.yyt-auth-card {
+  width: 420px; padding: 40px; border-radius: 14px; background: var(--yyt-panel);
+  border: 1px solid rgba(255,255,255,.06); box-shadow: 0 20px 60px rgba(0,0,0,.4);
+}
+.yyt-auth-card h2 { font-size: 26px; color: #fff; text-align: center; margin-bottom: 8px; }
+.yyt-auth-sub { text-align: center; color: var(--yyt-muted); font-size: 13px; margin-bottom: 28px; }
+.yyt-form-group { margin-bottom: 18px; position: relative; }
+.yyt-form-group label { display: block; font-size: 13px; color: #bbb; margin-bottom: 8px; }
+.yyt-form-group input {
+  width: 100%; height: 44px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.05); color: #fff; padding: 0 14px; font-size: 14px;
+  transition: border-color .3s ease;
+}
+.yyt-form-group input:focus { border-color: var(--yyt-orange); }
+.yyt-form-group input.yyt-invalid { border-color: #e5484d; }
+.yyt-form-error { color: #e5484d; font-size: 12px; margin-top: 6px; min-height: 16px; }
+.yyt-auth-submit { width: 100%; height: 46px; border: 0; border-radius: 24px; background: var(--yyt-orange); color: #fff; font-size: 16px; font-weight: 600; margin-top: 8px; transition: all .3s ease; }
+.yyt-auth-submit:hover { box-shadow: 0 8px 24px rgba(255,92,56,.4); }
+.yyt-auth-switch { text-align: center; margin-top: 20px; color: var(--yyt-muted); font-size: 13px; }
+.yyt-auth-switch a { color: var(--yyt-orange); }
+
+/* ========== 个人中心 ========== */
+.yyt-profile-head { display: flex; align-items: center; gap: 24px; padding: 28px 32px; margin-top: 20px; border-radius: 12px; background: linear-gradient(120deg, #2a1a20, #18181b); }
+.yyt-profile-head .yyt-avatar { width: 80px; height: 80px; font-size: 30px; }
+.yyt-profile-head h2 { color: #fff; font-size: 24px; margin-bottom: 8px; }
+.yyt-profile-head p { color: var(--yyt-muted); font-size: 13px; }
+.yyt-profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+.yyt-stat-card { padding: 22px; border-radius: 10px; background: var(--yyt-panel); text-align: center; }
+.yyt-stat-card strong { display: block; font-size: 28px; color: var(--yyt-orange); margin-bottom: 6px; }
+.yyt-stat-card span { color: var(--yyt-muted); font-size: 13px; }
+
+/* ========== 通用动画 ========== */
+@keyframes yyt-fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.yyt-fade-in { animation: yyt-fade-in .5s ease both; }
+@keyframes yyt-pulse { 0%,100% { opacity: .5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.25); } }
+.yyt-pulse { animation: yyt-pulse 1.5s ease-in-out infinite; }
+#yyt-canvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .35; }
+
+/* ========== 空状态 / 加载 ========== */
+.yyt-empty { text-align: center; padding: 80px 20px; color: var(--yyt-muted); }
+.yyt-empty .yyt-icon { font-size: 48px; display: block; margin-bottom: 16px; }
+.yyt-loading { text-align: center; padding: 60px; color: var(--yyt-muted); }

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-03 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人中心 - 腾讯视频</title>
+  <link rel="stylesheet" href="css/yyt-main.css">
+</head>
+<body>
+  <canvas id="yyt-canvas"></canvas>
+  <header class="yyt-header">
+    <a href="index.html" class="yyt-logo"><span class="yyt-logo-mark">腾</span>腾讯视频</a>
+    <nav class="yyt-header-right">
+      <a href="index.html" class="yyt-header-link"><i class="yyt-icon">&#xe609;</i>首页</a>
+      <div id="yyt-auth-area" style="display:flex;align-items:center;gap:16px"></div>
+    </nav>
+  </header>
+  <main class="yyt-main yyt-container">
+    <div id="yyt-profile-root"></div>
+  </main>
+  <script src="js/yyt-common.js"></script>
+  <script>
+    (async () => {
+      if (!yytIsLogin()) { location.href = 'login.html?redirect=profile.html'; return; }
+      const r = await yytFetch('/user/profile');
+      if (r.code !== 0) return;
+      const u = r.data;
+      const fav = JSON.parse(localStorage.getItem('yytFavorites') || '[]');
+      const history = yytGetHistory();
+      document.getElementById('yyt-profile-root').innerHTML = `
+        <div class="yyt-profile-head yyt-fade-in">
+          <div class="yyt-avatar">${(u.nickname || u.username)[0]}</div>
+          <div>
+            <h2>${u.nickname || u.username}</h2>
+            <p>账号：${u.username} · 角色：${u.role === 'admin' ? '管理员' : '普通用户'} · 注册时间：${u.create_time}</p>
+            <p>手机号：${u.phone || '未绑定'} · 邮箱：${u.email || '未绑定'}</p>
+          </div>
+        </div>
+        <div class="yyt-profile-grid">
+          <div class="yyt-stat-card"><strong>${fav.length}</strong><span>我的收藏</span></div>
+          <div class="yyt-stat-card"><strong>${history.length}</strong><span>搜索历史</span></div>
+          <div class="yyt-stat-card"><strong>${u.user_id}</strong><span>用户编号</span></div>
+        </div>
+        <section class="yyt-section">
+          <div class="yyt-section-head"><h2 class="yyt-section-title">我的收藏</h2></div>
+          <div id="yyt-fav-grid" class="yyt-card-grid"></div>
+        </section>
+        <section class="yyt-section">
+          <div class="yyt-section-head"><h2 class="yyt-section-title">搜索历史</h2></div>
+          <div class="yyt-filter-bar">${history.map(h => '<a href="search.html?kw=' + encodeURIComponent(h) + '" class="yyt-filter-item">' + h + '</a>').join('') || '<span style="color:#666">暂无历史</span>'}</div>
+        </section>
+        ${u.role === 'admin' ? '<section class="yyt-section"><a href="../admin/index.html" class="yyt-btn-primary">进入后台管理</a></section>' : ''}
+      `;
+      if (fav.length) {
+        const all = await yytFetch('/videos/list?page=1&size=50');
+        const mine = all.data.list.filter(v => fav.includes(String(v.video_id)));
+        document.getElementById('yyt-fav-grid').innerHTML = mine.map(yytCardHtml).join('') || '<div class="yyt-empty">暂无收藏视频</div>';
+      } else {
+        document.getElementById('yyt-fav-grid').innerHTML = '<div class="yyt-empty">还没有收藏，去首页看看吧</div>';
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-03 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 - 腾讯视频</title>
+  <link rel="stylesheet" href="css/yyt-main.css">
+</head>
+<body>
+  <canvas id="yyt-canvas"></canvas>
+  <header class="yyt-header">
+    <a href="index.html" class="yyt-logo"><span class="yyt-logo-mark">腾</span>腾讯视频</a>
+    <nav class="yyt-header-right">
+      <a href="index.html" class="yyt-header-link"><i class="yyt-icon">&#xe609;</i>首页</a>
+      <div id="yyt-auth-area" style="display:flex;align-items:center;gap:16px"></div>
+    </nav>
+  </header>
+  <main class="yyt-main yyt-auth-wrap">
+    <div class="yyt-auth-card yyt-fade-in">
+      <h2>登录腾讯视频</h2>
+      <p class="yyt-auth-sub">欢迎回来，精彩继续</p>
+      <form id="yyt-login-form" novalidate>
+        <div class="yyt-form-group">
+          <label>用户名</label>
+          <input type="text" id="yyt-username" placeholder="请输入用户名" autocomplete="username">
+          <div class="yyt-form-error" id="yyt-username-error"></div>
+        </div>
+        <div class="yyt-form-group">
+          <label>密码</label>
+          <input type="password" id="yyt-password" placeholder="请输入密码（至少6位）" autocomplete="current-password">
+          <div class="yyt-form-error" id="yyt-password-error"></div>
+        </div>
+        <button type="submit" class="yyt-auth-submit">登录</button>
+      </form>
+      <div class="yyt-auth-switch">还没有账号？<a href="register.html">立即注册</a></div>
+      <p style="text-align:center;color:#666;font-size:12px;margin-top:18px">测试账号：yytadmin / 123456（管理员）</p>
+    </div>
+  </main>
+  <script src="js/yyt-common.js"></script>
+  <script>
+    const rules = {
+      username: { test: v => /^[a-zA-Z0-9_]{3,20}$/.test(v), message: '用户名需为3-20位字母数字下划线' },
+      password: { test: v => v.length >= 6, message: '密码长度不能少于6位' }
+    };
+    document.getElementById('yyt-login-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const u = document.getElementById('yyt-username');
+      const p = document.getElementById('yyt-password');
+      const ok1 = yytValidateField(u, rules.username, 'yyt-username-error');
+      const ok2 = yytValidateField(p, rules.password, 'yyt-password-error');
+      if (!ok1 || !ok2) return;
+      const r = await yytFetch('/user/login', { method: 'POST', body: JSON.stringify({ username: u.value, password: p.value }) });
+      if (r.code === 0) {
+        localStorage.setItem('yytToken', r.data.token);
+        localStorage.setItem('yytUser', JSON.stringify(r.data.user));
+        const redirect = new URLSearchParams(location.search).get('redirect');
+        location.href = redirect || 'index.html';
+      } else {
+        document.getElementById('yyt-password-error').textContent = r.message;
+      }
+    };
+  </script>
+</body>
+</html>
