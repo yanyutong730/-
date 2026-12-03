@@ -1,0 +1,33 @@
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-03 -->
+# JavaScript 效果与动画规划
+
+## 表 3 JavaScript 效果（6 个，覆盖 6 种类型）
+
+| 编号 | 类型 | 效果 | 用途 | 触发方式 | 实现位置 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | JS | 轮播图 | 首页 Banner 自动/手动切换推荐视频 | 自动 4s 播放 + 点击指示点/缩略图 | `yyt-common.js` `yytInitBanner()`，index.html |
+| 2 | JS | tab 选项卡 | 重磅热播分类切换、为你推荐分类切换、列表页分类切换 | 点击标签 | `yytInitTabs()`，index/tv/movie/variety.html |
+| 3 | JS | 滚动监听 | 导航吸顶阴影、返回顶部按钮显隐 | window scroll 事件 | `yytInitScroll()`，全页面 |
+| 4 | JS | 本地存储 | 搜索历史、收藏视频、登录态保持 | 输入/点击时读写 localStorage | `yytSaveHistory()`/收藏逻辑，search/detail/profile.html |
+| 5 | JS | 搜索过滤 | 列表页与搜索结果页关键词实时过滤 | input 事件 | `yytInitFilter()`，tv/movie/variety/search.html |
+| 6 | JS | 表单校验 | 登录/注册页用户名、密码、手机、邮箱正则校验 | submit 事件 | `yytValidateField()`，login/register.html |
+
+## 表 4 动画设计（3 处，覆盖 3 种类型）
+
+| 编号 | 类型 | 效果 | 触发条件 | 时长/缓动 | 实现位置 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Canvas | 粒子背景 | 页面加载后 requestAnimationFrame 持续绘制 | 持续动画 | `yytInitCanvas()`，全页面 `<canvas id="yyt-canvas">` |
+| 2 | transition | 卡片悬停上浮 + 封面缩放、按钮悬停反馈 | 鼠标 hover | 0.3s ease / 0.5s ease | `yyt-main.css` `.yyt-card:hover` 等 |
+| 3 | animation | 内容淡入 `yyt-fade-in`、轮播指示点呼吸 `yyt-pulse` | 页面加载/自动播放 | 0.5s ease / 1.5s ease-in-out infinite | `yyt-main.css` @keyframes |
+
+## 页面与文件对应关系
+
+| 页面 | 调用的 JS 效果 | 动画 |
+| --- | --- | --- |
+| index.html | 1 轮播、2 tab、3 滚动、4 本地存储、5 过滤 | Canvas + transition + fade-in |
+| tv/movie/variety.html | 2 tab、3 滚动、5 过滤、4 本地存储 | Canvas + transition + fade-in |
+| detail.html | 3 滚动、4 收藏、6 表单（评论） | Canvas + transition + fade-in |
+| search.html | 3 滚动、4 历史、5 过滤 | Canvas + transition + fade-in |
+| login/register.html | 6 表单校验、3 滚动 | Canvas + transition + fade-in |
+| profile.html | 4 本地存储、3 滚动 | Canvas + transition + fade-in |
+| about.html | 3 滚动 | Canvas + fade-in |
