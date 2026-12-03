@@ -26,6 +26,7 @@ app.use(express.static(path.join(__dirname, '..', 'frontend')));
 // API 路由
 app.use('/api', require('./routes/yyt-public'));
 app.use('/api/admin', require('./routes/yyt-admin'));
+app.use('/api/ai', require('./routes/yyt-ai'));
 
 // 统一 404
 app.use((req, res) => yytFail(res, 404, '接口不存在', 404));
