@@ -1,0 +1,66 @@
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-03 -->
+# 腾讯视频（仿腾讯视频 PC 端）—《高级网页设计 I》三级项目
+
+## 一、项目概况
+
+本项目以腾讯视频 PC 端为模仿对象，实现一个视频网站，包含前台页面与后台管理。
+
+- 选题：腾讯视频（视频网站）
+- 端：PC 端
+- 后端路径：路径 A —— Node.js + Express + SQLite 真实数据库
+- 选题人：闫雨桐（学号 24001010730）
+
+## 二、技术架构
+
+| 层 | 技术 |
+| --- | --- |
+| 表现层 | HTML5 + CSS3 + 原生 JavaScript（ES6+），Flex/Grid 布局 |
+| 动效 | CSS transition / animation + Canvas，Swiper 轮播（本地） |
+| 数据层 | Node.js + Express REST API + SQLite（better-sqlite3） |
+| 鉴权 | JWT token，localStorage 保持登录态，后端中间件拦截 401 |
+| 图表 | ECharts（本地文件），数据来自统计接口 |
+| 大模型 | 阿里云百炼 / 火山引擎免费额度，智能推荐或 AI 客服（密钥仅存后端） |
+| 版本管理 | Git + Gitee 公开仓库 |
+
+## 三、目录结构
+
+```
+frontend/   前台页面与静态资源（HTML / CSS / JS / images / fonts）
+backend/    后端服务（Express 路由、鉴权中间件、SQLite 数据库）
+docs/       项目文档（选题说明、页面清单、接口文档、数据库文档、提示词记录、参考截图）
+```
+
+详见 `agents.md`。
+
+## 四、本地运行步骤
+
+1. 安装 Node.js（18+），在项目根目录执行：
+
+   ```bash
+   cd backend
+   npm install
+   ```
+
+2. 初始化数据库（执行建表 SQL，导入测试数据）：
+
+   ```bash
+   npm run db:init
+   ```
+
+3. 启动后端服务（默认端口 3000）：
+
+   ```bash
+   npm start
+   ```
+
+4. 用浏览器打开 `frontend/index.html`（或启动静态服务后访问 `http://localhost:3000`）。
+
+5. 接口测试：使用 Apifox / Postman 访问 `http://localhost:3000/api/...`。
+
+## 五、成果物
+
+- Git 仓库：https://gitee.com/yyyanyutong/advanced-web-design-project.git
+- 页面清单：`docs/pages.md`
+- 接口文档：`docs/interface.md`
+- 数据库文档：`docs/database.md`
+- 提示词记录：`docs/prompts.md`
