@@ -59,8 +59,11 @@ docs/       项目文档（选题说明、页面清单、接口文档、数据�
 
 ## 五、成果物
 
-- Git 仓库：https://gitee.com/yyyanyutong/advanced-web-design-project.git
+- Git 仓库（Gitee，公开）：https://gitee.com/yyyanyutong/advanced-web-design-project.git
+- Git 仓库（GitHub，公开）：https://github.com/yanyutong730/-.git
 - 页面清单：`docs/pages.md`
 - 接口文档：`docs/interface.md`
 - 数据库文档：`docs/database.md`
 - 提示词记录：`docs/prompts.md`
+- AI 调用说明：`docs/ai.md`
+- 测试与发布记录：`docs/testing.md`（含兼容性截图 `docs/testing/`）
