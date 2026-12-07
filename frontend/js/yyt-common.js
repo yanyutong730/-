@@ -191,9 +191,29 @@ function yytCardHtml(v) {
   </a>`;
 }
 
+// ========== 顶部图标工具条（会员/游戏/快捷访问/历史/创作/应用）==========
+function yytInitHeaderTools() {
+  const header = document.querySelector('.yyt-header');
+  if (!header || document.getElementById('yyt-header-tools')) return;
+  const box = document.createElement('div');
+  box.id = 'yyt-header-tools';
+  box.className = 'yyt-header-tools';
+  box.innerHTML = `
+    <a href="#" class="yyt-header-tool yyt-tool-vip"><i class="yyt-icon-extra yyt-ico-huiyuan"></i>会员</a>
+    <a href="#" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-youxi"></i>游戏</a>
+    <a href="#" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-kuaijie"></i>快捷访问</a>
+    <a href="#" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-lishi"></i>历史</a>
+    <a href="#" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-chuangzuo"></i>创作</a>
+    <a href="#" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-yingyong"></i>应用</a>`;
+  const right = header.querySelector('.yyt-header-right');
+  if (right) header.insertBefore(box, right);
+  else header.appendChild(box);
+}
+
 // ========== 页面初始化 ==========
 document.addEventListener('DOMContentLoaded', () => {
   yytRenderAuth();
+  yytInitHeaderTools();
   yytInitScroll();
   yytInitCanvas();
 });

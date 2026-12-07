@@ -10,6 +10,33 @@
 }
 .yyt-icon { font-family: "yyt-iconfont" !important; font-style: normal; font-size: 18px; }
 
+/* 第二套图标（会员/游戏/快捷访问/历史/创作/应用管理），来自 fontss/iconfont.css */
+@font-face {
+  font-family: "yyt-iconfont-extra";
+  src: url('../fonts/iconfont-extra.woff2') format('woff2'),
+       url('../fonts/iconfont-extra.woff') format('woff'),
+       url('../fonts/iconfont-extra.ttf') format('truetype');
+}
+.yyt-icon-extra { font-family: "yyt-iconfont-extra" !important; font-style: normal; font-size: 18px; -webkit-font-smoothing: antialiased; }
+.yyt-ico-huiyuan:before { content: "\e645"; }
+.yyt-ico-youxi:before { content: "\e643"; }
+.yyt-ico-kuaijie:before { content: "\e600"; }
+.yyt-ico-lishi:before { content: "\e654"; }
+.yyt-ico-chuangzuo:before { content: "\e8ad"; }
+.yyt-ico-yingyong:before { content: "\eb67"; }
+
+/* 顶部图标工具条（脚本统一注入） */
+.yyt-header-tools { display: flex; align-items: center; gap: 14px; }
+.yyt-header-tool {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  color: #9a9aa0; font-size: 11px; white-space: nowrap; transition: color .3s ease;
+}
+.yyt-header-tool:hover { color: #fff; }
+.yyt-header-tool .yyt-icon-extra { font-size: 17px; }
+.yyt-header-tool.yyt-tool-vip { color: #d4a35e; }
+.yyt-header-tool.yyt-tool-vip:hover { color: #f0cf94; }
+@media (max-width: 1180px) { .yyt-header-tools { gap: 10px; } .yyt-header-tool { font-size: 10px; } }
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 :root {
   --yyt-bg: #0d0d0f;
