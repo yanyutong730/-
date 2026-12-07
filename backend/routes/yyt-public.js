@@ -21,12 +21,14 @@ router.get('/videos/list', (req, res) => {
   const page = Math.max(1, parseInt(req.query.page) || 1);
   const size = Math.min(50, Math.max(1, parseInt(req.query.size) || 12));
   const categoryId = parseInt(req.query.categoryId) || 0;
-  const hot = req.query.hot === '1' ? ' AND hot = 1' : '';
-  const where = `${categoryId ? ` AND category_id = ${categoryId}` : ''}${hot}`;
-  const total = yytDb.prepare(`SELECT COUNT(*) AS n FROM yyt_video WHERE 1=1${where}`).get().n;
+  const hasHot = req.query.hot === '1';
+  // COUNT 查询无 JOIN，列名不加前缀；列表查询有 JOIN，列名必须加 v. 前缀避免歧义
+  const whereCount = `${categoryId ? ` AND category_id = ${categoryId}` : ''}${hasHot ? ' AND hot = 1' : ''}`;
+  const whereList = `${categoryId ? ` AND v.category_id = ${categoryId}` : ''}${hasHot ? ' AND v.hot = 1' : ''}`;
+  const total = yytDb.prepare(`SELECT COUNT(*) AS n FROM yyt_video WHERE 1=1${whereCount}`).get().n;
   const list = yytDb.prepare(
     `SELECT v.*, c.category_name FROM yyt_video v LEFT JOIN yyt_category c ON v.category_id = c.category_id
-     WHERE 1=1${where} ORDER BY v.video_id DESC LIMIT ? OFFSET ?`
+     WHERE 1=1${whereList} ORDER BY v.video_id DESC LIMIT ? OFFSET ?`
   ).all(size, (page - 1) * size);
   yytOk(res, { list, total, page, size });
 });
