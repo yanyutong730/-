@@ -69,7 +69,7 @@ yyt_category (1) ──< (N) yyt_video ──< (N) yyt_comment >── (1) yyt_u
 | views | INTEGER | DEFAULT 0 | 播放量 |
 | create_time | TEXT | NOT NULL DEFAULT | 创建时间 |
 
-测试数据：24 条，覆盖 6 个分类各 4 条，其中 8 条为重磅热播（对应首页轮播与推荐）。
+测试数据：27 条，其中电视剧 7 条（使用 7 张真实海报素材：醉梦、百花杀、古月风华录、尚公主、美人余、花开锦绣、这一秒过火），电影/综艺/动漫/纪录片/短剧各 4 条，其中 8 条为重磅热播（对应首页轮播与推荐）。
 
 ### 3.4 yyt_comment 评论表
 
@@ -81,7 +81,7 @@ yyt_category (1) ──< (N) yyt_video ──< (N) yyt_comment >── (1) yyt_u
 | content | TEXT | NOT NULL | 评论内容 |
 | create_time | TEXT | NOT NULL DEFAULT | 评论时间 |
 
-测试数据：7 条，关联不同视频与用户。
+测试数据：8 条，关联不同视频与用户。
 
 ## 4. 重建数据库步骤
 
@@ -89,7 +89,7 @@ yyt_category (1) ──< (N) yyt_video ──< (N) yyt_comment >── (1) yyt_u
 cd backend
 npm install
 npm run db:init
-# 输出：yyt_category: 6 rows / yyt_user: 3 rows / yyt_video: 24 rows / yyt_comment: 7 rows
+# 输出：yyt_category: 6 rows / yyt_user: 3 rows / yyt_video: 27 rows / yyt_comment: 8 rows
 npm start
 ```
 
