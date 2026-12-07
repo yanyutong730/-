@@ -235,11 +235,13 @@ button { cursor: pointer; }
 .yyt-page-btn:disabled { opacity: .4; cursor: not-allowed; }
 
 /* ========== 详情页 ========== */
-.yyt-detail-hero { display: grid; grid-template-columns: 480px 1fr; gap: 32px; margin-top: 24px; }
+.yyt-detail-hero { display: grid; grid-template-columns: minmax(280px, 480px) minmax(300px, 1fr); gap: 32px; margin-top: 24px; align-items: start; }
 .yyt-player {
-  aspect-ratio: 16/10; border-radius: 10px; background: #000 center/cover no-repeat;
+  height: 480px; border-radius: 10px; background: #0d0d0f center/contain no-repeat;
   display: grid; place-items: center; position: relative; overflow: hidden;
 }
+.yyt-detail-info { min-width: 0; }
+.yyt-detail-info h1 { position: relative; z-index: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .yyt-player::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.35); }
 .yyt-play-circle {
   width: 72px; height: 72px; border-radius: 50%; background: rgba(255,255,255,.2);
