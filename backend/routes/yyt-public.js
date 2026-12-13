@@ -33,20 +33,28 @@ router.get('/videos/list', (req, res) => {
   yytOk(res, { list, total, page, size });
 });
 
-// GET /api/videos/banners - 首页轮播（每个系列各取一部播放量最高的代表作，均为真实海报）
+// GET /api/videos/banners - 首页轮播（用户指定的7张横版轮播图，双轨排第一）
 router.get('/videos/banners', (req, res) => {
-  // 每个系列取播放量最高的一部作为轮播图；覆盖全部已配真实海报的频道
-  const order = [1, 2, 3, 4, 5, 7, 8, 9];
-  const rows = yytDb.prepare(
-    `SELECT * FROM (
-       SELECT v.*, c.category_name,
-              ROW_NUMBER() OVER (PARTITION BY v.category_id ORDER BY v.views DESC) AS rn
-       FROM yyt_video v LEFT JOIN yyt_category c ON v.category_id = c.category_id
-       WHERE v.category_id IN (1,2,3,4,5,7,8,9)
-     ) WHERE rn = 1`
-  ).all();
-  // 按电视剧/电影/综艺/动漫/纪录片/少儿/NBA/体育顺序排列（SQLite 无 FIELD 函数）
-  rows.sort((a, b) => order.indexOf(a.category_id) - order.indexOf(b.category_id));
+  // 按指定顺序返回7部轮播：双轨 → 你好星期六 → 海绵宝宝 → 疯狂动物城 → 这是我的西游 → 逐玉 → 青春环游记
+  // 封面使用专属横版 banner-*.jpg，前端以铺满方式展示
+  const bannerList = [
+    { title: '双轨', cover: 'images/banner-shuanggui.jpg' },
+    { title: '你好星期六', cover: 'images/banner-nihao6.jpg' },
+    { title: '海绵宝宝', cover: 'images/banner-haimianbaobao.jpg' },
+    { title: '疯狂动物城', cover: 'images/banner-fengkuang.jpg' },
+    { title: '这是我的西游', cover: 'images/banner-xiyou.jpg' },
+    { title: '逐玉', cover: 'images/banner-zhuyu.jpg' },
+    { title: '青春环游记', cover: 'images/banner-qingchun.jpg' }
+  ];
+  const rows = [];
+  for (const b of bannerList) {
+    const v = yytDb.prepare(
+      `SELECT v.*, c.category_name FROM yyt_video v
+       LEFT JOIN yyt_category c ON v.category_id = c.category_id
+       WHERE v.title = ? LIMIT 1`
+    ).get(b.title);
+    if (v) rows.push({ ...v, cover: b.cover });
+  }
   yytOk(res, rows);
 });
 

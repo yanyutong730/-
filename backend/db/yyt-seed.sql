@@ -211,7 +211,9 @@ INSERT INTO yyt_video (title, category_id, cover, description, duration, area, y
   ('我家那闺女', 3, 'images/zy-wojianaguilv.jpg', '《我家那闺女》慢节奏真实记录，品味生活的温度。', '100分钟', '中国大陆', 2025, '生活,慢综艺,真人秀', 0, 748000),
   ('披荆斩棘', 3, 'images/zy-pijingzhanji.jpg', '《披荆斩棘》挑战自我突破极限，热血竞技不停歇。', '95分钟', '中国大陆', 2026, '竞技,励志,综艺', 0, 737000),
   ('爸爸当家', 3, 'images/zy-badangjia.jpg', '《爸爸当家》慢节奏真实记录，品味生活的温度。', '90分钟', '中国大陆', 2025, '生活,慢综艺,真人秀', 0, 726000),
-  ('麻花特开心', 3, 'images/zy-mahuatexinkaixin.jpg', '《麻花特开心》欢乐集结，用笑声点亮每一刻。', '110分钟', '中国大陆', 2026, '喜剧,搞笑,综艺', 0, 715000);
+  ('麻花特开心', 3, 'images/zy-mahuatexinkaixin.jpg', '《麻花特开心》欢乐集结，用笑声点亮每一刻。', '110分钟', '中国大陆', 2026, '喜剧,搞笑,综艺', 0, 715000),
+  ('这是我的西游', 3, 'images/banner-xiyou.jpg', '经典西游题材创新演绎，开启奇幻冒险之旅。', '100分钟', '中国大陆', 2026, '综艺,奇幻,热播', 1, 920000),
+  ('青春环游记', 3, 'images/banner-qingchun.jpg', '青春伙伴结伴远行，在旅途中收获欢笑与成长。', '95分钟', '中国大陆', 2025, '综艺,旅行,青春', 1, 890000);
 
 -- 评论
 INSERT INTO yyt_comment (video_id, user_id, content) VALUES

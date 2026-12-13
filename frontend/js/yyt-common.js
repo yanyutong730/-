@@ -53,10 +53,9 @@ function yytInitBanner(slides, thumbsId) {
   const slideEls = slides.map((s, i) => {
     const el = document.createElement('div');
     el.className = 'yyt-banner-slide' + (i === 0 ? ' yyt-active' : '');
-    // 背景层：同一张海报虚化铺满做氛围；前景层：完整竖版海报卡片（contain 不裁切）
+    // 横版轮播图：主视觉图铺满 banner，左侧渐变遮罩承载文案
     el.innerHTML = `
       <div class="yyt-banner-bg" style="background-image:url('${s.cover}')"></div>
-      <div class="yyt-banner-poster"><img src="${s.cover}" alt="${s.title}"></div>
       <div class="yyt-banner-copy">
         <span class="yyt-banner-tag">${s.category_name || '精选推荐'}</span>
         <h1>${s.title}</h1><p>${s.description || '精彩内容，立即观看'}</p>
