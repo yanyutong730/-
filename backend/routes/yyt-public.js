@@ -65,21 +65,49 @@ router.get('/videos/detail', (req, res) => {
   yytOk(res, { ...video, related });
 });
 
-// GET /api/videos/search?kw=xxx&page=1&size=12 - 搜索
+// GET /api/videos/search?kw=xxx&page=1&size=12 - 搜索（多字段分词 + 相关度排序）
 router.get('/videos/search', (req, res) => {
   const kw = (req.query.kw || '').trim();
   const page = Math.max(1, parseInt(req.query.page) || 1);
   const size = Math.min(50, Math.max(1, parseInt(req.query.size) || 12));
   if (!kw) return yytOk(res, { list: [], total: 0, page, size });
-  const like = `%${kw.replace(/[%_]/g, '\\$&')}%`;
-  const total = yytDb.prepare(
-    `SELECT COUNT(*) AS n FROM yyt_video WHERE title LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\'`
-  ).get(like, like).n;
+
+  // 关键词按空白/逗号/顿号拆成词元，逐一在多个字段中匹配，任一命中即召回
+  const terms = kw.split(/[\s,，、/]+/).map(s => s.trim()).filter(Boolean);
+  const fields = ['v.title', 'v.tags', 'v.description', 'c.category_name', 'v.area'];
+  const escLike = s => s.replace(/[\\%_]/g, '\\$&');
+
+  // 召回条件：每个词元在任一字段命中（字段间 OR、词元间 OR）
+  const termConds = terms.map(() =>
+    '(' + fields.map(f => `${f} LIKE ? ESCAPE '\\'`).join(' OR ') + ')'
+  );
+  const where = termConds.join(' OR ');
+  const whereParams = [];
+  terms.forEach(t => {
+    const like = `%${escLike(t)}%`;
+    fields.forEach(() => whereParams.push(like));
+  });
+
+  // 相关度：标题完全相等 > 标题命中 > 标签 > 分类名 > 简介，再按播放量兜底排序
+  const scoreExpr = terms.map(() =>
+    '(CASE WHEN v.title = ? THEN 8 ELSE 0 END' +
+    " + CASE WHEN v.title LIKE ? ESCAPE '\\' THEN 4 ELSE 0 END" +
+    " + CASE WHEN v.tags LIKE ? ESCAPE '\\' THEN 3 ELSE 0 END" +
+    " + CASE WHEN c.category_name LIKE ? ESCAPE '\\' THEN 2 ELSE 0 END" +
+    " + CASE WHEN v.description LIKE ? ESCAPE '\\' THEN 1 ELSE 0 END)"
+  ).join(' + ');
+  const scoreParams = [];
+  terms.forEach(t => {
+    const like = `%${escLike(t)}%`;
+    scoreParams.push(escLike(t), like, like, like, like);
+  });
+
+  const baseFrom = `FROM yyt_video v LEFT JOIN yyt_category c ON v.category_id = c.category_id WHERE ${where}`;
+  const total = yytDb.prepare(`SELECT COUNT(*) AS n ${baseFrom}`).get(...whereParams).n;
   const list = yytDb.prepare(
-    `SELECT v.*, c.category_name FROM yyt_video v LEFT JOIN yyt_category c ON v.category_id = c.category_id
-     WHERE v.title LIKE ? ESCAPE '\\' OR v.tags LIKE ? ESCAPE '\\'
-     ORDER BY v.video_id DESC LIMIT ? OFFSET ?`
-  ).all(like, like, size, (page - 1) * size);
+    `SELECT v.*, c.category_name, (${scoreExpr}) AS relevance ${baseFrom}
+     ORDER BY relevance DESC, v.views DESC LIMIT ? OFFSET ?`
+  ).all(...scoreParams, ...whereParams, size, (page - 1) * size);
   yytOk(res, { list, total, page, size, kw });
 });
 

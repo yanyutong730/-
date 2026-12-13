@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-13 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIP会员 - 腾讯视频</title>
+  <link rel="stylesheet" href="css/yyt-main.css">
+  <style>
+    .yyt-vip { color: #e5e5e5; }
+    /* 顶部金色横幅 */
+    .yyt-vip-hero {
+      position: relative; overflow: hidden; margin-top: 28px; padding: 46px 48px;
+      border-radius: 16px; min-height: 240px;
+      background: linear-gradient(120deg, #1a1610 0%, #2a2114 45%, #3a2b16 100%);
+      border: 1px solid rgba(212,163,94,.28);
+    }
+    .yyt-vip-hero::before {
+      content: ''; position: absolute; right: -60px; top: -80px; width: 360px; height: 360px;
+      background: radial-gradient(circle, rgba(212,163,94,.35), transparent 65%);
+    }
+    .yyt-vip-hero-badge {
+      display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 700;
+      color: #1a1610; background: linear-gradient(90deg, #f0cf94, #d4a35e); letter-spacing: 2px;
+    }
+    .yyt-vip-hero h1 {
+      font-size: 38px; margin: 16px 0 10px; position: relative;
+      background: linear-gradient(90deg, #f7e4c0, #d4a35e); -webkit-background-clip: text;
+      background-clip: text; color: transparent;
+    }
+    .yyt-vip-hero p { color: #cbb994; font-size: 15px; line-height: 1.8; max-width: 620px; }
+    .yyt-vip-hero .yyt-vip-open {
+      margin-top: 22px; padding: 12px 34px; border: 0; border-radius: 26px; cursor: pointer;
+      font-size: 15px; font-weight: 700; color: #1a1610;
+      background: linear-gradient(90deg, #f0cf94, #d4a35e); transition: transform .25s, box-shadow .25s;
+    }
+    .yyt-vip-hero .yyt-vip-open:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(212,163,94,.4); }
+    /* 权益卡片 */
+    .yyt-vip-section-title { font-size: 21px; font-weight: 700; color: #fff; margin: 34px 0 18px; padding-left: 12px; border-left: 3px solid #d4a35e; }
+    .yyt-vip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .yyt-vip-card {
+      background: var(--yyt-panel); border: 1px solid rgba(255,255,255,.06); border-radius: 12px;
+      padding: 26px 22px; transition: transform .3s, border-color .3s;
+    }
+    .yyt-vip-card:hover { transform: translateY(-5px); border-color: rgba(212,163,94,.5); }
+    .yyt-vip-card .yyt-icon-extra { font-size: 30px; color: #d4a35e; display: block; margin-bottom: 16px; }
+    .yyt-vip-card h3 { color: #fff; font-size: 17px; margin-bottom: 8px; }
+    .yyt-vip-card p { color: var(--yyt-muted); font-size: 13px; line-height: 1.7; }
+    /* 套餐 */
+    .yyt-vip-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .yyt-vip-plan {
+      position: relative; background: var(--yyt-panel); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 12px; padding: 26px 22px; text-align: center; cursor: pointer; transition: all .3s;
+    }
+    .yyt-vip-plan:hover, .yyt-vip-plan.yyt-active { border-color: #d4a35e; background: #211c14; }
+    .yyt-vip-plan.yyt-recommend::after {
+      content: '超值推荐'; position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+      padding: 3px 12px; border-radius: 12px; background: linear-gradient(90deg, #f0cf94, #d4a35e);
+      color: #1a1610; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .yyt-vip-plan .yyt-plan-name { color: #fff; font-size: 16px; margin-bottom: 12px; }
+    .yyt-vip-plan .yyt-plan-price { color: #f0cf94; font-size: 30px; font-weight: 700; }
+    .yyt-vip-plan .yyt-plan-price small { font-size: 14px; font-weight: 400; }
+    .yyt-vip-plan .yyt-plan-desc { color: var(--yyt-muted); font-size: 12px; margin-top: 8px; }
+    .yyt-vip-buy {
+      display: block; width: 100%; margin: 26px auto 0; padding: 14px; max-width: 320px;
+      border: 0; border-radius: 26px; cursor: pointer; font-size: 16px; font-weight: 700; color: #1a1610;
+      background: linear-gradient(90deg, #f0cf94, #d4a35e); transition: transform .25s;
+    }
+    .yyt-vip-buy:hover { transform: translateY(-2px); }
+    .yyt-vip-tip { text-align: center; color: var(--yyt-muted); font-size: 12px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <canvas id="yyt-canvas"></canvas>
+  <header class="yyt-header">
+    <a href="index.html" class="yyt-logo"><span class="yyt-logo-mark">腾</span>腾讯视频</a>
+    <nav class="yyt-header-right">
+      <a href="index.html" class="yyt-header-link"><i class="yyt-icon">&#xe609;</i>首页</a>
+      <div id="yyt-auth-area" style="display:flex;align-items:center;gap:16px"></div>
+    </nav>
+  </header>
+  <aside class="yyt-sidebar">
+    <a href="index.html" class="yyt-side-item"><i class="yyt-icon">&#xe609;</i>首页</a>
+    <a href="vip.html" class="yyt-side-item yyt-active"><i class="yyt-icon-extra yyt-ico-huiyuan"></i>VIP会员</a>
+    <div class="yyt-side-divider"></div>
+    <a href="tv.html" class="yyt-side-item"><i class="yyt-icon">&#xe611;</i>电视剧</a>
+    <a href="movie.html" class="yyt-side-item"><i class="yyt-icon">&#xe605;</i>电影</a>
+    <a href="variety.html" class="yyt-side-item"><i class="yyt-icon">&#xe781;</i>综艺</a>
+    <a href="tv.html?category=4" class="yyt-side-item"><i class="yyt-icon">&#xe790;</i>动漫</a>
+  </aside>
+  <main class="yyt-main yyt-container yyt-vip">
+    <!-- 会员横幅 -->
+    <section class="yyt-vip-hero yyt-fade-in">
+      <span class="yyt-vip-hero-badge">VIP MEMBER</span>
+      <h1>开通腾讯视频 VIP</h1>
+      <p>海量影视资源抢先看，独家内容、高清画质、免广告特权一站畅享。立即开通，解锁你的专属观影体验。</p>
+      <button class="yyt-vip-open" id="yyt-vip-hero-btn">立即开通会员</button>
+    </section>
+
+    <!-- 会员权益 -->
+    <h2 class="yyt-vip-section-title">会员专属权益</h2>
+    <div class="yyt-vip-grid">
+      <div class="yyt-vip-card"><i class="yyt-icon-extra yyt-ico-huiyuan"></i><h3>抢先看剧集</h3><p>热播剧集VIP抢先看，更新快人一步，追剧不用等。</p></div>
+      <div class="yyt-vip-card"><i class="yyt-icon-extra yyt-ico-yingyong"></i><h3>高清无损画质</h3><p>支持 1080P 超清与杜比音效，尽享影院级视听体验。</p></div>
+      <div class="yyt-vip-card"><i class="yyt-icon-extra yyt-ico-kuaijie"></i><h3>免广告特权</h3><p>跳过片前广告，畅快观影不等待，时间留给好内容。</p></div>
+      <div class="yyt-vip-card"><i class="yyt-icon-extra yyt-ico-youxi"></i><h3>独家内容</h3><p>海量会员专属影视与体育赛事，独家内容随心看。</p></div>
+      <div class="yyt-vip-card"><i class="yyt-icon-extra yyt-ico-lishi"></i><h3>多端同步</h3><p>观看记录云端同步，手机、平板、电脑无缝切换。</p></div>
+      <div class="yyt-vip-card"><i class="yyt-icon-extra yyt-ico-chuangzuo"></i><h3>下载离线看</h3><p>会员专享离线缓存，通勤路上没网络也能轻松追剧。</p></div>
+    </div>
+
+    <!-- 套餐选择 -->
+    <h2 class="yyt-vip-section-title">选择会员套餐</h2>
+    <div class="yyt-vip-plans" id="yyt-vip-plans">
+      <div class="yyt-vip-plan" data-plan="连续包月"><div class="yyt-plan-name">连续包月</div><div class="yyt-plan-price">¥15<small>/月</small></div><div class="yyt-plan-desc">首月特惠，随时可取消</div></div>
+      <div class="yyt-vip-plan yyt-recommend yyt-active" data-plan="连续包年"><div class="yyt-plan-name">连续包年</div><div class="yyt-plan-price">¥148<small>/年</small></div><div class="yyt-plan-desc">折合每月仅 ¥12.3</div></div>
+      <div class="yyt-vip-plan" data-plan="季度卡"><div class="yyt-plan-name">季度卡</div><div class="yyt-plan-price">¥45<small>/季</small></div><div class="yyt-plan-desc">三个月畅看无忧</div></div>
+    </div>
+    <button class="yyt-vip-buy" id="yyt-vip-buy">立即开通 · <span id="yyt-vip-selected">连续包年</span></button>
+    <p class="yyt-vip-tip">本项目为课程作业演示页面，不涉及真实支付；开通按钮仅作交互展示。</p>
+
+    <footer class="yyt-footer"><p>腾讯视频（仿） · 高级网页设计 I 三级项目 · 闫雨桐 24001010730</p></footer>
+  </main>
+  <a href="#" id="yyt-back-top" class="yyt-btn-ghost" style="position:fixed;right:24px;bottom:32px;opacity:0;transition:opacity .3s ease;border-radius:50%;width:42px;height:42px;padding:0">↑</a>
+  <script src="js/yyt-common.js"></script>
+  <script>
+    // 套餐选择
+    const plans = document.querySelectorAll('.yyt-vip-plan');
+    const selected = document.getElementById('yyt-vip-selected');
+    plans.forEach(p => p.onclick = () => {
+      plans.forEach(x => x.classList.remove('yyt-active'));
+      p.classList.add('yyt-active');
+      selected.textContent = p.dataset.plan;
+    });
+    function yytOpenVip() {
+      if (!yytIsLogin()) {
+        if (confirm('请先登录后再开通会员，是否前往登录？')) {
+          location.href = 'login.html?redirect=' + encodeURIComponent('vip.html');
+        }
+        return;
+      }
+      alert('演示页面：已选择「' + selected.textContent + '」，实际开通请联系站点管理员。');
+    }
+    document.getElementById('yyt-vip-hero-btn').onclick = yytOpenVip;
+    document.getElementById('yyt-vip-buy').onclick = yytOpenVip;
+  </script>
+</body>
+</html>

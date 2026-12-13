@@ -53,8 +53,12 @@ function yytInitBanner(slides, thumbsId) {
   const slideEls = slides.map((s, i) => {
     const el = document.createElement('div');
     el.className = 'yyt-banner-slide' + (i === 0 ? ' yyt-active' : '');
-    el.style.backgroundImage = `url('${s.cover}')`;
-    el.innerHTML = `<div class="yyt-banner-copy">
+    // 背景层：同一张海报虚化铺满做氛围；前景层：完整竖版海报卡片（contain 不裁切）
+    el.innerHTML = `
+      <div class="yyt-banner-bg" style="background-image:url('${s.cover}')"></div>
+      <div class="yyt-banner-poster"><img src="${s.cover}" alt="${s.title}"></div>
+      <div class="yyt-banner-copy">
+        <span class="yyt-banner-tag">${s.category_name || '精选推荐'}</span>
         <h1>${s.title}</h1><p>${s.description || '精彩内容，立即观看'}</p>
         <a href="detail.html?id=${s.video_id}" class="yyt-btn-play">▶ 立即播放</a>
       </div>`;
@@ -208,7 +212,7 @@ function yytInitHeaderTools() {
   box.id = 'yyt-header-tools';
   box.className = 'yyt-header-tools';
   box.innerHTML = `
-    <a href="#" class="yyt-header-tool yyt-tool-vip"><i class="yyt-icon-extra yyt-ico-huiyuan"></i>会员</a>
+    <a href="vip.html" class="yyt-header-tool yyt-tool-vip"><i class="yyt-icon-extra yyt-ico-huiyuan"></i>会员</a>
     <a href="#" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-youxi"></i>游戏</a>
     <a href="#" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-kuaijie"></i>快捷访问</a>
     <a href="#" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-lishi"></i>历史</a>

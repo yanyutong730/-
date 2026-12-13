@@ -145,19 +145,37 @@ button { cursor: pointer; }
 .yyt-banner-slide {
   position: absolute; inset: 0; opacity: 0; transform: scale(1.01);
   transition: opacity .8s ease, transform 6s linear;
-  /* 自适应：完整显示整张海报（含竖版），右侧对齐，深色底填充两侧留白 */
-  background-size: contain; background-position: right center; background-repeat: no-repeat;
-  background-color: #121216;
+  background-color: #121216; overflow: hidden;
 }
 .yyt-banner-slide.yyt-active { opacity: 1; transform: scale(1); }
-.yyt-banner-slide::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.5) 45%, transparent 80%),
-              linear-gradient(0deg, rgba(0,0,0,.75), transparent 50%);
+/* 背景层：海报虚化铺满，营造影院氛围 */
+.yyt-banner-bg {
+  position: absolute; inset: -40px;
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+  filter: blur(38px) brightness(.42) saturate(1.2);
+  transform: scale(1.1);
 }
-.yyt-banner-copy { position: absolute; left: 48px; bottom: 60px; z-index: 2; max-width: 460px; }
-.yyt-banner-copy h1 { font-size: 34px; color: #fff; margin-bottom: 14px; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
-.yyt-banner-copy p { color: #ddd; font-size: 14px; line-height: 1.7; margin-bottom: 20px; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+/* 前景海报：完整竖版卡片，contain 自适应不裁切 */
+.yyt-banner-poster {
+  position: absolute; right: 56px; top: 50%; transform: translateY(-50%);
+  height: 88%; aspect-ratio: 3/4; z-index: 1;
+  border-radius: 12px; overflow: hidden;
+  background: #17171c;
+  box-shadow: 0 18px 50px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.08);
+}
+.yyt-banner-poster img { width: 100%; height: 100%; object-fit: contain; display: block; }
+/* 左侧文案遮罩，保证文字可读 */
+.yyt-banner-slide::after {
+  content: ''; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(90deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.72) 34%, rgba(0,0,0,.25) 62%, transparent 82%);
+}
+.yyt-banner-copy { position: absolute; left: 48px; bottom: 64px; z-index: 2; max-width: 43%; }
+.yyt-banner-tag {
+  display: inline-block; margin-bottom: 14px; padding: 4px 12px; border-radius: 4px;
+  background: var(--yyt-orange); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 1px;
+}
+.yyt-banner-copy h1 { font-size: 36px; color: #fff; margin-bottom: 14px; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.yyt-banner-copy p { color: #e6e6e6; font-size: 14px; line-height: 1.7; margin-bottom: 20px; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
 .yyt-btn-play {
   padding: 12px 30px; border: 0; border-radius: 24px; background: rgba(255,255,255,.18);
   color: #fff; font-size: 15px; font-weight: 600; backdrop-filter: blur(8px);
@@ -177,11 +195,14 @@ button { cursor: pointer; }
 .yyt-banner-dots { position: absolute; bottom: 22px; left: 48px; display: flex; gap: 8px; z-index: 3; }
 .yyt-dot { width: 8px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.4); border: 0; transition: all .3s ease; }
 .yyt-dot.yyt-active { width: 22px; background: var(--yyt-orange); }
-.yyt-banner-thumbs { position: absolute; right: 20px; bottom: 20px; display: flex; gap: 8px; z-index: 3; max-width: calc(100% - 40px); overflow-x: auto; scrollbar-width: none; }
+.yyt-banner-thumbs {
+  position: relative; display: flex; gap: 7px; z-index: 5;
+  margin: 12px 32px 0; padding: 4px 2px 8px; overflow-x: auto; scrollbar-width: none;
+}
 .yyt-banner-thumbs::-webkit-scrollbar { display: none; }
 .yyt-banner-thumb { flex: 0 0 auto; }
 .yyt-banner-thumb {
-  width: 92px; border-radius: 6px; overflow: hidden; cursor: pointer; opacity: .6;
+  width: 74px; border-radius: 6px; overflow: hidden; cursor: pointer; opacity: .55;
   border: 2px solid transparent; transition: all .3s ease; background: #111;
 }
 .yyt-banner-thumb.yyt-active, .yyt-banner-thumb:hover { opacity: 1; border-color: var(--yyt-orange); }
