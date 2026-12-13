@@ -69,7 +69,7 @@ yyt_category (1) ──< (N) yyt_video ──< (N) yyt_comment >── (1) yyt_u
 | views | INTEGER | DEFAULT 0 | 播放量 |
 | create_time | TEXT | NOT NULL DEFAULT | 创建时间 |
 
-测试数据：27 条，其中电视剧 7 条（使用 7 张真实海报素材：醉梦、百花杀、古月风华录、尚公主、美人余、花开锦绣、这一秒过火），电影/综艺/动漫/纪录片/短剧各 4 条，其中 8 条为重磅热播（对应首页轮播与推荐）。
+测试数据：34 条，其中电视剧 7 条（7 张真实海报：醉梦、百花杀、古月风华录、尚公主、美人余、花开锦绣、这一秒过火），综艺 11 条（11 张真实海报：一年一度喜剧大赛、五哈、你好星期六、后会友期、喜人奇妙夜、喜剧之王、密室大逃脱、我们的宿舍、王牌对王牌、现在就出发、花儿与少年），电影/动漫/纪录片/短剧各 4 条，其中 10 条为重磅热播（对应首页轮播与推荐）。
 
 ### 3.4 yyt_comment 评论表
 
@@ -81,7 +81,7 @@ yyt_category (1) ──< (N) yyt_video ──< (N) yyt_comment >── (1) yyt_u
 | content | TEXT | NOT NULL | 评论内容 |
 | create_time | TEXT | NOT NULL DEFAULT | 评论时间 |
 
-测试数据：8 条，关联不同视频与用户。
+测试数据：9 条，关联不同视频与用户。
 
 ## 4. 重建数据库步骤
 
@@ -89,7 +89,7 @@ yyt_category (1) ──< (N) yyt_video ──< (N) yyt_comment >── (1) yyt_u
 cd backend
 npm install
 npm run db:init
-# 输出：yyt_category: 6 rows / yyt_user: 3 rows / yyt_video: 27 rows / yyt_comment: 8 rows
+# 输出：yyt_category: 6 rows / yyt_user: 3 rows / yyt_video: 34 rows / yyt_comment: 9 rows
 npm start
 ```
 
