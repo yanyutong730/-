@@ -1,6 +1,9 @@
 node_modules/
 output/
 .env
+# 源码包为本地交付物：随高清素材增长会超过 Git 平台 100MB 单文件上限，
+# 故不纳入仓库追踪，仅保留在本地供作业提交使用。
+*.zip
 *.log
 .DS_Store
 backend/db/*.db-journal
