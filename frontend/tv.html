@@ -28,7 +28,11 @@
     <a href="tv.html" class="yyt-side-item yyt-active"><i class="yyt-icon">&#xe611;</i>电视剧</a>
     <a href="movie.html" class="yyt-side-item"><i class="yyt-icon">&#xe605;</i>电影</a>
     <a href="variety.html" class="yyt-side-item"><i class="yyt-icon">&#xe781;</i>综艺</a>
-    <a href="search.html" class="yyt-side-item"><i class="yyt-icon">&#xe790;</i>搜索</a>
+    <a href="tv.html?category=4" class="yyt-side-item"><i class="yyt-icon">&#xe790;</i>动漫</a>
+    <a href="tv.html?category=7" class="yyt-side-item"><i class="yyt-icon">&#xe61e;</i>少儿</a>
+    <a href="tv.html?category=5" class="yyt-side-item"><i class="yyt-icon">&#xe609;</i>纪录片</a>
+    <a href="tv.html?category=6" class="yyt-side-item"><i class="yyt-icon">&#xe672;</i>短剧</a>
+    <a href="search.html" class="yyt-side-item"><i class="yyt-icon">&#xe65e;</i>搜索</a>
   </aside>
   <main class="yyt-main yyt-container yyt-list-layout">
     <div class="yyt-section-head">
@@ -48,7 +52,9 @@
   <a href="#" id="yyt-back-top" class="yyt-btn-ghost" style="position:fixed;right:24px;bottom:32px;opacity:0;transition:opacity .3s ease;border-radius:50%;width:42px;height:42px;padding:0">↑</a>
   <script src="js/yyt-common.js"></script>
   <script>
-    const YYT_CAT_ID = 1;
+    // 从 URL 读取分类（可传分类名或分类ID），映射为分类 ID；默认电视剧
+    const YYT_CAT_PARAM = new URLSearchParams(location.search).get('category') || '';
+    let YYT_CAT_ID = /^\d+$/.test(YYT_CAT_PARAM) ? parseInt(YYT_CAT_PARAM) : 1;
     let yytPage = 1, yytTotal = 0;
     const YYT_SIZE = 15;
 
@@ -74,9 +80,24 @@
 
     (async () => {
       const cats = await yytFetch('/categories');
+      // 分类名 → ID 映射；命中 URL 参数则切换当前分类
+      if (YYT_CAT_PARAM && !/^\d+$/.test(YYT_CAT_PARAM)) {
+        const hit = cats.data.find(c => c.category_name === YYT_CAT_PARAM);
+        if (hit) YYT_CAT_ID = hit.category_id;
+      }
+      const curCat = cats.data.find(c => c.category_id === YYT_CAT_ID);
+      document.title = (curCat ? curCat.category_name : '电视剧') + ' - 腾讯视频';
+      const titleEl = document.querySelector('.yyt-section-title');
+      if (titleEl && curCat) titleEl.textContent = curCat.category_name;
+      // 侧边栏高亮跟随当前分类（公共脚本注入的菜单项文字含分类名）
+      if (curCat) {
+        document.querySelectorAll('.yyt-side-item').forEach(a => {
+          a.classList.toggle('yyt-active', a.textContent.trim() === curCat.category_name);
+        });
+      }
       const tabs = document.getElementById('yyt-cat-tabs');
-      tabs.innerHTML = '<a class="yyt-tab yyt-active" data-value="' + YYT_CAT_ID + '">' + '电视剧' + '</a>' +
-        cats.data.map(c => '<a class="yyt-tab" data-value="' + c.category_id + '">' + c.category_name + '</a>').join('');
+      tabs.innerHTML = cats.data.map(c =>
+        '<a class="yyt-tab' + (c.category_id === YYT_CAT_ID ? ' yyt-active' : '') + '" data-value="' + c.category_id + '">' + c.category_name + '</a>').join('');
       yytInitTabs('yyt-cat-tabs', (val) => {
         // 同分类不做跳转，其他分类跳对应页面或用URL参数
         location.href = val === '1' ? 'tv.html' : val === '2' ? 'movie.html' : val === '3' ? 'variety.html' : 'tv.html?category=' + val;

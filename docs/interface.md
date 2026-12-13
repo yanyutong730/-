@@ -23,7 +23,18 @@
 ] }
 ```
 
-### 2. 视频列表（分页/分类筛选）
+### 2. 首页轮播（每个系列一张代表作）
+- **GET** `/api/videos/banners`
+- 从已换真实海报的系列（电视剧/综艺/动漫/少儿）各取播放量最高的一部，按系列顺序返回，无请求参数。
+- 响应示例：
+```json
+{ "code": 0, "message": "ok", "data": [
+  { "video_id": 1, "title": "醉梦", "cover": "images/cover-zuimeng.jpg", "category_name": "电视剧" },
+  { "video_id": 12, "title": "一年一度喜剧大赛", "cover": "images/cover-yinian.jpg", "category_name": "综艺" }
+] }
+```
+
+### 3. 视频列表（分页/分类筛选）
 - **GET** `/api/videos/list?page=1&size=12&categoryId=1&hot=1`
 - 请求参数：
 
@@ -193,3 +204,12 @@
 | GET | `/api/admin/category/detail?id=1` | 分类详情（编辑回填） |
 | GET | `/api/admin/user/detail?id=1` | 用户详情（不含密码） |
 | GET | `/api/admin/comment/detail?id=1` | 评论详情（编辑回填） |
+
+## 五、阶段补充：轮播接口测试记录（2026-12-13）
+
+| 序号 | 接口 | 方法 | 结果 |
+| --- | --- | --- | --- |
+| 20 | /api/categories | GET | ✅ code=0，返回 7 个分类（新增少儿） |
+| 21 | /api/videos/banners | GET | ✅ code=0，返回 4 张轮播（电视剧/综艺/动漫/少儿各一张真实海报） |
+| 22 | /api/videos/list?categoryId=7 | GET | ✅ code=0，少儿 13 部 |
+| 23 | /api/videos/list?categoryId=4 | GET | ✅ code=0，动漫 5 部真实海报 |

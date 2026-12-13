@@ -29,7 +29,7 @@ yyt_category (1) ──< (N) yyt_video ──< (N) yyt_comment >── (1) yyt_u
 | category_desc | TEXT | | 分类描述 |
 | create_time | TEXT | NOT NULL DEFAULT | 创建时间 |
 
-测试数据：电视剧、电影、综艺、动漫、纪录片、短剧（6 条）。
+测试数据：电视剧、电影、综艺、动漫、纪录片、短剧、少儿（7 条）。
 
 ### 3.2 yyt_user 用户表
 
@@ -69,7 +69,7 @@ yyt_category (1) ──< (N) yyt_video ──< (N) yyt_comment >── (1) yyt_u
 | views | INTEGER | DEFAULT 0 | 播放量 |
 | create_time | TEXT | NOT NULL DEFAULT | 创建时间 |
 
-测试数据：34 条，其中电视剧 7 条（7 张真实海报：醉梦、百花杀、古月风华录、尚公主、美人余、花开锦绣、这一秒过火），综艺 11 条（11 张真实海报：一年一度喜剧大赛、五哈、你好星期六、后会友期、喜人奇妙夜、喜剧之王、密室大逃脱、我们的宿舍、王牌对王牌、现在就出发、花儿与少年），电影/动漫/纪录片/短剧各 4 条，其中 10 条为重磅热播（对应首页轮播与推荐）。
+测试数据：48 条。电视剧 7 条（7 张真实海报：醉梦、百花杀、古月风华录、尚公主、美人余、花开锦绣、这一秒过火），综艺 11 条（一年一度喜剧大赛、五哈、你好星期六、后会友期、喜人奇妙夜、喜剧之王、密室大逃脱、我们的宿舍、王牌对王牌、现在就出发、花儿与少年），动漫 5 条（一杯奶茶治百病、你想活出怎样的人生、大鱼海棠、铃芽之旅、龙猫），少儿 13 条（哆啦A梦、喜羊羊与灰太狼、小公主苏菲亚、小猪佩奇、小马宝莉、小鲤鱼历险记、成龙历险记、海绵宝宝、猫和老鼠、神兵小将、米奇妙妙屋、芭比、蓝精灵），以上均为真实海报素材；电影/纪录片/短剧各 4 条暂用通用图（待补素材）。首页轮播从有真实海报的系列各取播放量最高的一部（4 张，接口 /api/videos/banners）。
 
 ### 3.4 yyt_comment 评论表
 
@@ -81,7 +81,7 @@ yyt_category (1) ──< (N) yyt_video ──< (N) yyt_comment >── (1) yyt_u
 | content | TEXT | NOT NULL | 评论内容 |
 | create_time | TEXT | NOT NULL DEFAULT | 评论时间 |
 
-测试数据：9 条，关联不同视频与用户。
+测试数据：11 条，关联不同视频与用户。
 
 ## 4. 重建数据库步骤
 
@@ -89,7 +89,7 @@ yyt_category (1) ──< (N) yyt_video ──< (N) yyt_comment >── (1) yyt_u
 cd backend
 npm install
 npm run db:init
-# 输出：yyt_category: 6 rows / yyt_user: 3 rows / yyt_video: 34 rows / yyt_comment: 9 rows
+# 输出：yyt_category: 7 rows / yyt_user: 3 rows / yyt_video: 48 rows / yyt_comment: 11 rows
 npm start
 ```
 

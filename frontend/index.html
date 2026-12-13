@@ -109,23 +109,16 @@
       const cat = await yytFetch('/categories');
       const hot = await yytFetch('/videos/list?page=1&size=12&hot=1');
       const rec = await yytFetch('/videos/list?page=1&size=20');
-      const banners = hot.data.list.slice(0, 5);
+      const bannerData = await yytFetch('/videos/banners');
+      const banners = bannerData.data;
 
-      // 轮播图（效果1）
-      yytInitBanner(banners, 'yyt-banner-thumbs');
+      // 轮播图（效果1）：每个系列一张真实海报，自动播放
       const thumbsBox = document.getElementById('yyt-banner-thumbs');
       thumbsBox.innerHTML = banners.map((v, i) =>
         `<div class="yyt-banner-thumb${i === 0 ? ' yyt-active' : ''}" data-id="${v.video_id}">
            <img src="${v.cover}" alt=""><span>${v.title}</span>
          </div>`).join('');
-      // 重新绑定缩略图点击（DOM 生成后）
-      document.querySelectorAll('.yyt-banner-thumb').forEach((el, i) => {
-        el.onclick = () => {
-          document.querySelectorAll('.yyt-banner-slide').forEach((s, j) => s.classList.toggle('yyt-active', i === j));
-          document.querySelectorAll('.yyt-banner-dots .yyt-dot').forEach((d, j) => d.classList.toggle('yyt-active', i === j));
-          document.querySelectorAll('.yyt-banner-thumb').forEach((t, j) => t.classList.toggle('yyt-active', i === j));
-        };
-      });
+      yytInitBanner(banners, 'yyt-banner-thumbs');
 
       // 重磅热播卡片
       const renderHot = (items) => {

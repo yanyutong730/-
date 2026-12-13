@@ -11,7 +11,7 @@
 
 | 编号 | 类型 | 效果 | 用途 | 触发方式 | 实现位置 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | JS | 轮播图 | 首页 Banner 自动/手动切换推荐视频 | 自动 4s 播放 + 点击指示点/缩略图 | `yyt-common.js` `yytInitBanner()`，index.html |
+| 1 | JS | 轮播图 | 首页 Banner 自动/手动切换，每个系列一张真实海报 | 自动 3s 播放 + 左右箭头 + 指示点/缩略图 + 缩放动效 | `yyt-common.js` `yytInitBanner()`，index.html，数据源 `/api/videos/banners` |
 | 2 | JS | tab 选项卡 | 重磅热播分类切换、为你推荐分类切换、列表页分类切换 | 点击标签 | `yytInitTabs()`，index/tv/movie/variety.html |
 | 3 | JS | 滚动监听 | 导航吸顶阴影、返回顶部按钮显隐 | window scroll 事件 | `yytInitScroll()`，全页面 |
 | 4 | JS | 本地存储 | 搜索历史、收藏视频、登录态保持 | 输入/点击时读写 localStorage | `yytSaveHistory()`/收藏逻辑，search/detail/profile.html |

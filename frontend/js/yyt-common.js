@@ -71,6 +71,13 @@ function yytInitBanner(slides, thumbsId) {
   });
   wrap.appendChild(dots);
 
+  // 左右切换按钮
+  const prev = document.createElement('button');
+  prev.className = 'yyt-banner-arrow yyt-prev'; prev.innerHTML = '&#8249;';
+  const next = document.createElement('button');
+  next.className = 'yyt-banner-arrow yyt-next'; next.innerHTML = '&#8250;';
+  wrap.appendChild(prev); wrap.appendChild(next);
+
   let current = 0, timer = null;
   function yytGo(index) {
     current = (index + slides.length) % slides.length;
@@ -79,10 +86,12 @@ function yytInitBanner(slides, thumbsId) {
     const thumbs = document.querySelectorAll('#' + thumbsId + ' .yyt-banner-thumb');
     thumbs.forEach((el, i) => el.classList.toggle('yyt-active', i === current));
   }
-  function yytPlay() { timer = setInterval(() => yytGo(current + 1), 4000); }
-  function yytStop() { clearInterval(timer); }
+  function yytPlay() { yytStop(); timer = setInterval(() => yytGo(current + 1), 3000); }
+  function yytStop() { clearInterval(timer); timer = null; }
   wrap.addEventListener('mouseenter', yytStop);
   wrap.addEventListener('mouseleave', yytPlay);
+  prev.onclick = () => { yytGo(current - 1); yytPlay(); };
+  next.onclick = () => { yytGo(current + 1); yytPlay(); };
   const thumbs = document.querySelectorAll('#' + thumbsId + ' .yyt-banner-thumb');
   thumbs.forEach((el, i) => el.onclick = () => { yytGo(i); yytStop(); yytPlay(); });
   yytPlay();
