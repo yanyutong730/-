@@ -25,7 +25,7 @@
 
 ### 2. 首页轮播（每个系列一张代表作）
 - **GET** `/api/videos/banners`
-- 从已换真实海报的系列（电视剧/综艺/动漫/少儿）各取播放量最高的一部，按系列顺序返回，无请求参数。
+- 从各频道（电视剧/电影/综艺/动漫/纪录片/少儿/NBA/体育，共 8 个系列）各取播放量最高的一部真实海报代表作，按系列顺序返回，无请求参数。
 - 响应示例：
 ```json
 { "code": 0, "message": "ok", "data": [
@@ -213,3 +213,13 @@
 | 21 | /api/videos/banners | GET | ✅ code=0，返回 4 张轮播（电视剧/综艺/动漫/少儿各一张真实海报） |
 | 22 | /api/videos/list?categoryId=7 | GET | ✅ code=0，少儿 13 部 |
 | 23 | /api/videos/list?categoryId=4 | GET | ✅ code=0，动漫 5 部真实海报 |
+
+## 六、阶段补充：纪录片/NBA/体育素材接入（2026-12-13）
+
+| 序号 | 接口 | 方法 | 结果 |
+| --- | --- | --- | --- |
+| 24 | /api/categories | GET | ✅ code=0，返回 9 个分类（新增 NBA、体育） |
+| 25 | /api/videos/banners | GET | ✅ code=0，返回 8 张轮播（电视剧/电影/综艺/动漫/纪录片/少儿/NBA/体育各一张真实海报） |
+| 26 | /api/videos/list?categoryId=5 | GET | ✅ code=0，纪录片 10 部真实海报 |
+| 27 | /api/videos/list?categoryId=8 | GET | ✅ code=0，NBA 10 部真实海报 |
+| 28 | /api/videos/list?categoryId=9 | GET | ✅ code=0，体育 10 部真实海报 |

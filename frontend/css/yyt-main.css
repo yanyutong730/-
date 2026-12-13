@@ -177,7 +177,9 @@ button { cursor: pointer; }
 .yyt-banner-dots { position: absolute; bottom: 22px; left: 48px; display: flex; gap: 8px; z-index: 3; }
 .yyt-dot { width: 8px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.4); border: 0; transition: all .3s ease; }
 .yyt-dot.yyt-active { width: 22px; background: var(--yyt-orange); }
-.yyt-banner-thumbs { position: absolute; right: 20px; bottom: 20px; display: flex; gap: 8px; z-index: 3; }
+.yyt-banner-thumbs { position: absolute; right: 20px; bottom: 20px; display: flex; gap: 8px; z-index: 3; max-width: calc(100% - 40px); overflow-x: auto; scrollbar-width: none; }
+.yyt-banner-thumbs::-webkit-scrollbar { display: none; }
+.yyt-banner-thumb { flex: 0 0 auto; }
 .yyt-banner-thumb {
   width: 92px; border-radius: 6px; overflow: hidden; cursor: pointer; opacity: .6;
   border: 2px solid transparent; transition: all .3s ease; background: #111;

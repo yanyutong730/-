@@ -35,17 +35,17 @@ router.get('/videos/list', (req, res) => {
 
 // GET /api/videos/banners - 首页轮播（每个系列各取一部播放量最高的代表作，均为真实海报）
 router.get('/videos/banners', (req, res) => {
-  // 每个系列取播放量最高的一部；只收录已换成真实海报的系列（cover- 开头）
+  // 每个系列取播放量最高的一部作为轮播图；覆盖全部已配真实海报的频道
+  const order = [1, 2, 3, 4, 5, 7, 8, 9];
   const rows = yytDb.prepare(
     `SELECT * FROM (
        SELECT v.*, c.category_name,
               ROW_NUMBER() OVER (PARTITION BY v.category_id ORDER BY v.views DESC) AS rn
        FROM yyt_video v LEFT JOIN yyt_category c ON v.category_id = c.category_id
-       WHERE v.category_id IN (1,2,3,4,7) AND v.cover LIKE 'images/cover-%'
-     ) WHERE rn = 1 ORDER BY category_id`
+       WHERE v.category_id IN (1,2,3,4,5,7,8,9)
+     ) WHERE rn = 1`
   ).all();
-  // 按电视剧/电影/综艺/动漫/少儿的系列顺序排列（SQLite 无 FIELD 函数）
-  const order = [1, 2, 3, 4, 7];
+  // 按电视剧/电影/综艺/动漫/纪录片/少儿/NBA/体育顺序排列（SQLite 无 FIELD 函数）
   rows.sort((a, b) => order.indexOf(a.category_id) - order.indexOf(b.category_id));
   yytOk(res, rows);
 });
