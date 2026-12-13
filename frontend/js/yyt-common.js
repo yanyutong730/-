@@ -59,7 +59,7 @@ function yytInitBanner(slides, thumbsId) {
       <div class="yyt-banner-copy">
         <span class="yyt-banner-tag">${s.category_name || '精选推荐'}</span>
         <h1>${s.title}</h1><p>${s.description || '精彩内容，立即观看'}</p>
-        <a href="detail.html?id=${s.video_id}" class="yyt-btn-play">▶ 立即播放</a>
+        <a href="${s.video_id ? 'detail.html?id=' + s.video_id : 'search.html?kw=' + encodeURIComponent(s.title)}" class="yyt-btn-play">${s.video_id ? '▶ 立即播放' : '▶ 查看相关'}</a>
       </div>`;
     wrap.appendChild(el);
     return el;

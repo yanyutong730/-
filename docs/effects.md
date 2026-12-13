@@ -11,7 +11,7 @@
 
 | 编号 | 类型 | 效果 | 用途 | 触发方式 | 实现位置 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | JS | 轮播图 | 首页 Banner 自动/手动切换，每个系列一张真实海报 | 自动 3s 播放 + 左右箭头 + 指示点/缩略图 + 缩放动效 | `yyt-common.js` `yytInitBanner()`，index.html，数据源 `/api/videos/banners` |
+| 1 | JS | 轮播图 | 首页 Banner 自动/手动切换，7 张指定横版海报（双轨第一） | 自动 3s 播放 + 左右箭头 + 指示点/缩略图 + 缩放动效 | `yyt-common.js` `yytInitBanner()`，index.html，数据源 `/api/videos/banners` |
 | 2 | JS | tab 选项卡 | 重磅热播分类切换、为你推荐分类切换、列表页分类切换 | 点击标签 | `yytInitTabs()`，index/tv/movie/variety.html |
 | 3 | JS | 滚动监听 | 导航吸顶阴影、返回顶部按钮显隐 | window scroll 事件 | `yytInitScroll()`，全页面 |
 | 4 | JS | 本地存储 | 搜索历史、收藏视频、登录态保持 | 输入/点击时读写 localStorage | `yytSaveHistory()`/收藏逻辑，search/detail/profile.html |
@@ -22,10 +22,10 @@
 
 所有视频封面均为竖版海报素材，为保证整张海报完整显示、不被裁切，统一采用以下方案：
 - 卡片封面容器 `.yyt-card-cover` 使用 `aspect-ratio: 3/4` 竖版比例，图片 `object-fit: contain` + 深色底填充留白，海报完整可见（如少儿「芭比」不再只露一半）。
-- 首页轮播 `.yyt-banner-slide` 使用 `background-size: contain` + 右对齐，左侧深色渐变承载标题文案，右侧完整展示竖版海报。
-- 轮播缩略图、详情页播放器同样采用 `contain`，确保任意比例素材自适应完整显示。
+- 首页轮播使用 7 张专属横版海报（banner-*.jpg），`.yyt-banner-bg` 以 `background-size: cover` 铺满主视觉，左侧渐变遮罩承载标题文案；缩略图用 `object-fit: cover` 横版展示，容器加 `overflow-x: auto` 兜底避免溢出。轮播图为轮播专属素材，不写入视频表，故不会出现在卡片、分类页或详情页。
+- 详情页播放器采用 `contain`，确保任意比例素材自适应完整显示。
 - 圆形头像保留 `object-fit: cover`（符合头像裁切惯例，非视频封面）。
-- 纪录片（doc-）、NBA（nba-）、体育（sport-）三批素材共 30 张真实海报已全部接入，沿用同一套 `contain` 自适应方案；首页轮播扩展为 8 个系列各一张代表作，缩略图容器加 `overflow-x: auto` 兜底避免溢出。
+- 纪录片（doc-）、NBA（nba-）、体育（sport-）三批素材共 30 张真实海报已全部接入，沿用同一套 `contain` 自适应方案。
 
 ## 表 4 动画设计（3 处，覆盖 3 种类型）
 

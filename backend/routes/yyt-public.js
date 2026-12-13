@@ -35,8 +35,8 @@ router.get('/videos/list', (req, res) => {
 
 // GET /api/videos/banners - 首页轮播（用户指定的7张横版轮播图，双轨排第一）
 router.get('/videos/banners', (req, res) => {
-  // 按指定顺序返回7部轮播：双轨 → 你好星期六 → 海绵宝宝 → 疯狂动物城 → 这是我的西游 → 逐玉 → 青春环游记
-  // 封面使用专属横版 banner-*.jpg，前端以铺满方式展示
+  // 轮播图为轮播专属素材，不写入视频表、不出现在任何卡片/分类页/详情页。
+  // 有同名视频的关联其分类与跳转 ID；无对应视频的用占位数据（video_id=0）。
   const bannerList = [
     { title: '双轨', cover: 'images/banner-shuanggui.jpg' },
     { title: '你好星期六', cover: 'images/banner-nihao6.jpg' },
@@ -46,15 +46,16 @@ router.get('/videos/banners', (req, res) => {
     { title: '逐玉', cover: 'images/banner-zhuyu.jpg' },
     { title: '青春环游记', cover: 'images/banner-qingchun.jpg' }
   ];
-  const rows = [];
-  for (const b of bannerList) {
+  const rows = bannerList.map((b, i) => {
     const v = yytDb.prepare(
-      `SELECT v.*, c.category_name FROM yyt_video v
+      `SELECT v.video_id, v.title, v.description, c.category_name FROM yyt_video v
        LEFT JOIN yyt_category c ON v.category_id = c.category_id
        WHERE v.title = ? LIMIT 1`
     ).get(b.title);
-    if (v) rows.push({ ...v, cover: b.cover });
-  }
+    return v
+      ? { video_id: v.video_id, title: v.title, description: v.description, category_name: v.category_name, cover: b.cover }
+      : { video_id: 0, title: b.title, description: '精彩内容，敬请期待。', category_name: '精选推荐', cover: b.cover };
+  });
   yytOk(res, rows);
 });
 
