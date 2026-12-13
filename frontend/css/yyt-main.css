@@ -143,9 +143,11 @@ button { cursor: pointer; }
 /* ========== 轮播 Banner ========== */
 .yyt-banner { position: relative; height: 420px; margin: 20px 32px 0; border-radius: 10px; overflow: hidden; }
 .yyt-banner-slide {
-  position: absolute; inset: 0; opacity: 0; transform: scale(1.06);
-  transition: opacity .8s ease, transform 5s linear;
-  background-size: cover; background-position: center;
+  position: absolute; inset: 0; opacity: 0; transform: scale(1.01);
+  transition: opacity .8s ease, transform 6s linear;
+  /* 自适应：完整显示整张海报（含竖版），右侧对齐，深色底填充两侧留白 */
+  background-size: contain; background-position: right center; background-repeat: no-repeat;
+  background-color: #121216;
 }
 .yyt-banner-slide.yyt-active { opacity: 1; transform: scale(1); }
 .yyt-banner-slide::after {
@@ -181,7 +183,7 @@ button { cursor: pointer; }
   border: 2px solid transparent; transition: all .3s ease; background: #111;
 }
 .yyt-banner-thumb.yyt-active, .yyt-banner-thumb:hover { opacity: 1; border-color: var(--yyt-orange); }
-.yyt-banner-thumb img { width: 100%; height: 54px; object-fit: cover; }
+.yyt-banner-thumb img { width: 100%; height: 54px; object-fit: contain; background: #17171c; }
 .yyt-banner-thumb span { display: block; padding: 5px 6px; font-size: 11px; color: #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ========== 栏目通用 ========== */
@@ -205,8 +207,8 @@ button { cursor: pointer; }
 .yyt-hot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 16px; }
 .yyt-card { cursor: pointer; transition: transform .3s ease; }
 .yyt-card:hover { transform: translateY(-6px); }
-.yyt-card-cover { position: relative; border-radius: 8px; overflow: hidden; aspect-ratio: 16/10; background: var(--yyt-card); }
-.yyt-card-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.yyt-card-cover { position: relative; border-radius: 8px; overflow: hidden; aspect-ratio: 3/4; background: #17171c; }
+.yyt-card-cover img { width: 100%; height: 100%; object-fit: contain; transition: transform .5s ease; }
 .yyt-card:hover .yyt-card-cover img { transform: scale(1.08); }
 .yyt-card-cover::after {
   content: ''; position: absolute; inset: 0;

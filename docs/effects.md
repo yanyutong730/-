@@ -18,6 +18,14 @@
 | 5 | JS | 搜索过滤 | 列表页与搜索结果页关键词实时过滤 | input 事件 | `yytInitFilter()`，tv/movie/variety/search.html |
 | 6 | JS | 表单校验 | 登录/注册页用户名、密码、手机、邮箱正则校验 | submit 事件 | `yytValidateField()`，login/register.html |
 
+## 图片自适应显示（竖版海报完整呈现）
+
+所有视频封面均为竖版海报素材，为保证整张海报完整显示、不被裁切，统一采用以下方案：
+- 卡片封面容器 `.yyt-card-cover` 使用 `aspect-ratio: 3/4` 竖版比例，图片 `object-fit: contain` + 深色底填充留白，海报完整可见（如少儿「芭比」不再只露一半）。
+- 首页轮播 `.yyt-banner-slide` 使用 `background-size: contain` + 右对齐，左侧深色渐变承载标题文案，右侧完整展示竖版海报。
+- 轮播缩略图、详情页播放器同样采用 `contain`，确保任意比例素材自适应完整显示。
+- 圆形头像保留 `object-fit: cover`（符合头像裁切惯例，非视频封面）。
+
 ## 表 4 动画设计（3 处，覆盖 3 种类型）
 
 | 编号 | 类型 | 效果 | 触发条件 | 时长/缓动 | 实现位置 |
