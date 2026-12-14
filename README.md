@@ -17,7 +17,7 @@
 | 表现层 | HTML5 + CSS3 + 原生 JavaScript（ES6+），Flex/Grid 布局 |
 | 动效 | CSS transition / animation + Canvas，Swiper 轮播（本地） |
 | 数据层 | Node.js + Express REST API + SQLite（better-sqlite3） |
-| 鉴权 | JWT token，localStorage 保持登录态，后端中间件拦截 401 |
+| 鉴权 | HMAC token + localStorage 保持登录态，scrypt 加盐密码哈希，SVG 图形验证码（一次性），后端中间件拦截 401 |
 | 图表 | ECharts（本地文件），数据来自统计接口 |
 | 大模型 | 阿里云百炼 / 火山引擎免费额度，智能推荐或 AI 客服（密钥仅存后端） |
 | 版本管理 | Git + Gitee 公开仓库 |

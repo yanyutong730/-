@@ -24,6 +24,7 @@ app.use((req, res, next) => {
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 // API 路由
+app.use('/api', require('./routes/yyt-captcha'));
 app.use('/api', require('./routes/yyt-public'));
 app.use('/api/admin', require('./routes/yyt-admin'));
 app.use('/api/ai', require('./routes/yyt-ai'));

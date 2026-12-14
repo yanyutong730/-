@@ -31,6 +31,15 @@
           <input type="password" id="yyt-password" placeholder="请输入密码（至少6位）" autocomplete="current-password">
           <div class="yyt-form-error" id="yyt-password-error"></div>
         </div>
+        <div class="yyt-form-group">
+          <label>图形验证码</label>
+          <div class="yyt-captcha-row">
+            <input type="text" id="yyt-captcha" placeholder="请输入右侧字符" autocomplete="off">
+            <img class="yyt-captcha-img" id="yyt-captcha-img" alt="点击刷新验证码" title="点击刷新验证码">
+          </div>
+          <div class="yyt-captcha-tip">看不清？点击图片刷新（不区分大小写）</div>
+          <div class="yyt-form-error" id="yyt-captcha-error"></div>
+        </div>
         <button type="submit" class="yyt-auth-submit">登录</button>
       </form>
       <div class="yyt-auth-switch">还没有账号？<a href="register.html">立即注册</a></div>
@@ -43,21 +52,35 @@
       username: { test: v => /^[a-zA-Z0-9_]{3,20}$/.test(v), message: '用户名需为3-20位字母数字下划线' },
       password: { test: v => v.length >= 6, message: '密码长度不能少于6位' }
     };
+    const captchaInput = document.getElementById('yyt-captcha');
+    const captchaImg = document.getElementById('yyt-captcha-img');
+    let captchaId = '';
+    async function yytLoadCaptcha() {
+      const r = await yytFetch('/captcha');
+      if (r.code === 0) { captchaId = r.data.captchaId; captchaImg.src = r.data.image; }
+      captchaInput.value = '';
+    }
+    captchaImg.onclick = yytLoadCaptcha;
+    yytLoadCaptcha();
     document.getElementById('yyt-login-form').onsubmit = async (e) => {
       e.preventDefault();
       const u = document.getElementById('yyt-username');
       const p = document.getElementById('yyt-password');
       const ok1 = yytValidateField(u, rules.username, 'yyt-username-error');
       const ok2 = yytValidateField(p, rules.password, 'yyt-password-error');
+      const cap = captchaInput.value.trim();
+      document.getElementById('yyt-captcha-error').textContent = '';
+      if (!cap) { document.getElementById('yyt-captcha-error').textContent = '请输入验证码'; return; }
       if (!ok1 || !ok2) return;
-      const r = await yytFetch('/user/login', { method: 'POST', body: JSON.stringify({ username: u.value, password: p.value }) });
+      const r = await yytFetch('/user/login', { method: 'POST', body: JSON.stringify({ username: u.value, password: p.value, captchaId, captcha: cap }) });
       if (r.code === 0) {
         localStorage.setItem('yytToken', r.data.token);
         localStorage.setItem('yytUser', JSON.stringify(r.data.user));
         const redirect = new URLSearchParams(location.search).get('redirect');
         location.href = redirect || 'index.html';
       } else {
-        document.getElementById('yyt-password-error').textContent = r.message;
+        document.getElementById('yyt-captcha-error').textContent = r.message;
+        yytLoadCaptcha();
       }
     };
   </script>

@@ -309,6 +309,15 @@ button { cursor: pointer; }
 .yyt-form-group input:focus { border-color: var(--yyt-orange); }
 .yyt-form-group input.yyt-invalid { border-color: #e5484d; }
 .yyt-form-error { color: #e5484d; font-size: 12px; margin-top: 6px; min-height: 16px; }
+/* 图形验证码：输入框 + SVG 图片同行，点击图片刷新 */
+.yyt-captcha-row { display: flex; gap: 10px; align-items: center; }
+.yyt-captcha-row input { flex: 1; min-width: 0; }
+.yyt-captcha-img {
+  width: 120px; height: 44px; flex: 0 0 120px; border-radius: 8px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.18); background: #f2f5fc; transition: border-color .3s ease;
+}
+.yyt-captcha-img:hover { border-color: var(--yyt-orange); }
+.yyt-captcha-tip { font-size: 11px; color: var(--yyt-muted); margin-top: 5px; }
 .yyt-auth-submit { width: 100%; height: 46px; border: 0; border-radius: 24px; background: var(--yyt-orange); color: #fff; font-size: 16px; font-weight: 600; margin-top: 8px; transition: all .3s ease; }
 .yyt-auth-submit:hover { box-shadow: 0 8px 24px rgba(255,92,56,.4); }
 .yyt-auth-switch { text-align: center; margin-top: 20px; color: var(--yyt-muted); font-size: 13px; }

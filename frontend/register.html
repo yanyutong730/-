@@ -51,6 +51,15 @@
           <input type="email" id="yyt-email" placeholder="选填">
           <div class="yyt-form-error" id="yyt-email-error"></div>
         </div>
+        <div class="yyt-form-group">
+          <label>图形验证码</label>
+          <div class="yyt-captcha-row">
+            <input type="text" id="yyt-captcha" placeholder="请输入右侧字符" autocomplete="off">
+            <img class="yyt-captcha-img" id="yyt-captcha-img" alt="点击刷新验证码" title="点击刷新验证码">
+          </div>
+          <div class="yyt-captcha-tip">看不清？点击图片刷新（不区分大小写）</div>
+          <div class="yyt-form-error" id="yyt-captcha-error"></div>
+        </div>
         <button type="submit" class="yyt-auth-submit">注册</button>
       </form>
       <div class="yyt-auth-switch">已有账号？<a href="login.html">去登录</a></div>
@@ -58,11 +67,23 @@
   </main>
   <script src="js/yyt-common.js"></script>
   <script>
+    const $ = id => document.getElementById(id);
+    const captchaInput = $('yyt-captcha'), captchaImg = $('yyt-captcha-img');
+    let captchaId = '';
+    async function yytLoadCaptcha() {
+      const r = await yytFetch('/captcha');
+      if (r.code === 0) { captchaId = r.data.captchaId; captchaImg.src = r.data.image; }
+      captchaInput.value = '';
+    }
+    captchaImg.onclick = yytLoadCaptcha;
+    yytLoadCaptcha();
     document.getElementById('yyt-register-form').onsubmit = async (e) => {
       e.preventDefault();
-      const $ = id => document.getElementById(id);
       const u = $('yyt-username'), p = $('yyt-password'), p2 = $('yyt-password2'), phone = $('yyt-phone'), email = $('yyt-email');
       let ok = true;
+      const cap = captchaInput.value.trim();
+      $('yyt-captcha-error').textContent = '';
+      if (!cap) { $('yyt-captcha-error').textContent = '请输入验证码'; return; }
       ok = yytValidateField(u, { test: v => /^[a-zA-Z0-9_]{3,20}$/.test(v), message: '用户名需为3-20位字母数字下划线' }, 'yyt-username-error') && ok;
       ok = yytValidateField(p, { test: v => v.length >= 6, message: '密码长度不能少于6位' }, 'yyt-password-error') && ok;
       if (p2.value !== p.value) { p2.classList.add('yyt-invalid'); $('yyt-password2-error').textContent = '两次输入的密码不一致'; ok = false; }
@@ -72,10 +93,10 @@
       if (!ok) return;
       const r = await yytFetch('/user/register', { method: 'POST', body: JSON.stringify({
         username: u.value, password: p.value, nickname: $('yyt-nickname').value || u.value,
-        phone: phone.value, email: email.value
+        phone: phone.value, email: email.value, captchaId, captcha: cap
       })});
       if (r.code === 0) { alert('注册成功，请登录'); location.href = 'login.html'; }
-      else { $('yyt-username-error').textContent = r.message; }
+      else { $('yyt-captcha-error').textContent = r.message; yytLoadCaptcha(); }
     };
   </script>
 </body>

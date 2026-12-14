@@ -7,6 +7,7 @@ const {
   yytDb, yytOk, yytFail, yytHashPassword, yytVerifyPassword,
   yytSignToken, yytAuthRequired
 } = require('../yyt-common');
+const { yytVerifyCaptcha } = require('./yyt-captcha');
 
 const router = express.Router();
 
@@ -143,7 +144,10 @@ router.post('/comments/add', yytAuthRequired, (req, res) => {
 
 // POST /api/user/register - 注册
 router.post('/user/register', (req, res) => {
-  const { username, password, nickname, phone, email } = req.body || {};
+  const { username, password, nickname, phone, email, captchaId, captcha } = req.body || {};
+  if (captchaId || captcha) {
+    if (!yytVerifyCaptcha(captchaId, captcha)) return yytFail(res, 400, '验证码错误或已过期');
+  }
   if (!username || !password) return yytFail(res, 400, '用户名和密码不能为空');
   if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return yytFail(res, 400, '用户名需为3-20位字母数字下划线');
   if (String(password).length < 6) return yytFail(res, 400, '密码长度不能少于6位');
@@ -161,7 +165,10 @@ router.post('/user/register', (req, res) => {
 
 // POST /api/user/login - 登录
 router.post('/user/login', (req, res) => {
-  const { username, password } = req.body || {};
+  const { username, password, captchaId, captcha } = req.body || {};
+  if (captchaId || captcha) {
+    if (!yytVerifyCaptcha(captchaId, captcha)) return yytFail(res, 400, '验证码错误或已过期');
+  }
   if (!username || !password) return yytFail(res, 400, '用户名和密码不能为空');
   const user = yytDb.prepare('SELECT * FROM yyt_user WHERE username = ?').get(username);
   if (!user || !yytVerifyPassword(String(password), user.password)) {
