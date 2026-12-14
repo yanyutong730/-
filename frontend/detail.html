@@ -43,6 +43,7 @@
         return;
       }
       const v = r.data;
+      yytSaveWatch(v); // 记录观看历史（本地存储）
       document.title = v.title + ' - 腾讯视频';
       const comments = await yytFetch('/comments/list?videoId=' + videoId);
       const fav = JSON.parse(localStorage.getItem('yytFavorites') || '[]'); // 效果4：本地存储收藏

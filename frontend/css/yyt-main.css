@@ -329,7 +329,9 @@ button { cursor: pointer; }
 .yyt-profile-head .yyt-avatar { width: 80px; height: 80px; font-size: 30px; }
 .yyt-profile-head h2 { color: #fff; font-size: 24px; margin-bottom: 8px; }
 .yyt-profile-head p { color: var(--yyt-muted); font-size: 13px; }
-.yyt-profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+.yyt-profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-top: 24px; }
+.yyt-stat-card { cursor: pointer; transition: transform .25s ease, border-color .25s ease; border: 1px solid transparent; }
+.yyt-stat-card:hover { transform: translateY(-3px); border-color: var(--yyt-orange); }
 .yyt-stat-card { padding: 22px; border-radius: 10px; background: var(--yyt-panel); text-align: center; }
 .yyt-stat-card strong { display: block; font-size: 28px; color: var(--yyt-orange); margin-bottom: 6px; }
 .yyt-stat-card span { color: var(--yyt-muted); font-size: 13px; }

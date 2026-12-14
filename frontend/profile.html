@@ -29,6 +29,7 @@
       const u = r.data;
       const fav = JSON.parse(localStorage.getItem('yytFavorites') || '[]');
       const history = yytGetHistory();
+      const watch = yytGetWatchHistory();
       document.getElementById('yyt-profile-root').innerHTML = `
         <div class="yyt-profile-head yyt-fade-in">
           <div class="yyt-avatar">${(u.nickname || u.username)[0]}</div>
@@ -40,6 +41,7 @@
         </div>
         <div class="yyt-profile-grid">
           <div class="yyt-stat-card"><strong>${fav.length}</strong><span>我的收藏</span></div>
+          <div class="yyt-stat-card"><strong>${watch.length}</strong><span>观看历史</span></div>
           <div class="yyt-stat-card"><strong>${history.length}</strong><span>搜索历史</span></div>
           <div class="yyt-stat-card"><strong>${u.user_id}</strong><span>用户编号</span></div>
         </div>
@@ -51,6 +53,10 @@
         <section class="yyt-section">
           <div class="yyt-section-head"><h2 class="yyt-section-title">我的收藏</h2></div>
           <div id="yyt-fav-grid" class="yyt-card-grid"></div>
+        </section>
+        <section class="yyt-section">
+          <div class="yyt-section-head"><h2 class="yyt-section-title">观看历史</h2><a href="explore.html?tab=history" style="color:var(--yyt-muted);font-size:12px">查看全部 →</a></div>
+          <div class="yyt-filter-bar">${watch.length ? watch.slice(0,6).map(w => '<a href="play.html?id=' + w.id + '" class="yyt-filter-item">▶ ' + w.title + '</a>').join('') : '<span style="color:#666">暂无观看记录</span>'}</div>
         </section>
         <section class="yyt-section">
           <div class="yyt-section-head"><h2 class="yyt-section-title">搜索历史</h2></div>

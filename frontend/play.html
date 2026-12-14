@@ -153,6 +153,7 @@
       const r = await yytFetch('/videos/detail?id=' + videoId);
       if (r.code !== 0) { document.getElementById('yyt-play-root').innerHTML = '<div class="yyt-empty">视频不存在或已下架</div>'; return; }
       const v = r.data; VIDEO = v;
+      yytSaveWatch(v); // 记录观看历史（本地存储）
       document.title = v.title + ' - 在线播放 - 腾讯视频';
       const ep = buildEpisodes(v);
       const root = document.getElementById('yyt-play-root');

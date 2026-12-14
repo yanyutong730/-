@@ -142,6 +142,27 @@ function yytGetHistory() {
   return JSON.parse(localStorage.getItem('yytSearchHistory') || '[]');
 }
 
+// ========== 效果4扩展：观看历史（本地存储） ==========
+function yytSaveWatch(video) {
+  if (!video || !video.video_id) return;
+  let list = JSON.parse(localStorage.getItem('yytWatchHistory') || '[]');
+  // 同一视频只留最新一条，置顶，最多保留20条
+  list = [{
+    id: video.video_id,
+    title: video.title,
+    cover: video.cover || '',
+    category: video.category_name || '',
+    time: Date.now()
+  }, ...list.filter(x => String(x.id) !== String(video.video_id))].slice(0, 20);
+  localStorage.setItem('yytWatchHistory', JSON.stringify(list));
+}
+function yytGetWatchHistory() {
+  return JSON.parse(localStorage.getItem('yytWatchHistory') || '[]');
+}
+function yytClearWatchHistory() {
+  localStorage.removeItem('yytWatchHistory');
+}
+
 // ========== 效果5：搜索过滤（列表页关键词实时过滤） ==========
 function yytInitFilter(inputId, itemSelector) {
   const input = document.getElementById(inputId);
