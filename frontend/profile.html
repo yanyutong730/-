@@ -22,6 +22,7 @@
   <script src="js/yyt-common.js"></script>
   <script>
     (async () => {
+      window.scrollTo(0, 0); // 避免浏览器记住滚动位置导致头像区被固定顶栏遮住
       if (!yytIsLogin()) { location.href = 'login.html?redirect=profile.html'; return; }
       const r = await yytFetch('/user/profile');
       if (r.code !== 0) return;
@@ -57,6 +58,7 @@
         </section>
         ${u.role === 'admin' ? '<section class="yyt-section"><a href="../admin/index.html" class="yyt-btn-primary">进入后台管理</a></section>' : ''}
       `;
+      window.scrollTo(0, 0); // 内容渲染后再复位一次，确保头像区完整显示
       if (fav.length) {
         const all = await yytFetch('/videos/list?page=1&size=50');
         const mine = all.data.list.filter(v => fav.includes(String(v.video_id)));

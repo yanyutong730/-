@@ -138,7 +138,8 @@ button { cursor: pointer; }
 
 /* ========== 主内容区 ========== */
 .yyt-main { margin-left: var(--yyt-sidebar-w); padding-top: var(--yyt-header-h); min-height: 100vh; padding-bottom: 40px; }
-.yyt-container { padding: 0 32px; max-width: 1600px; }
+/* 只设左右内边距，避免简写把 .yyt-main 的 padding-top 重置为 0 导致内容被固定顶栏遮住 */
+.yyt-container { padding-left: 32px; padding-right: 32px; max-width: 1600px; }
 
 /* ========== 轮播 Banner ========== */
 .yyt-banner { position: relative; height: 420px; margin: 20px 32px 0; border-radius: 10px; overflow: hidden; }

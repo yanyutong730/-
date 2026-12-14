@@ -121,19 +121,21 @@
       } else if (cat === '综艺') { count = 14; unit = '期'; }
       else if (cat === '纪录片') { count = 8; unit = '集'; }
       else if (cat === 'NBA' || cat === '体育') { count = 12; unit = '场'; }
-      // 热门/高播放视频更多集需要会员；电影类整片需 VIP
-      const needVip = v.hot || v.views > 900000;
+      // 递进式解锁（仿真实平台）：前段免费 → 中段 VIP → 后段 SVIP → 末尾点映抢先
+      // 电影/纪录片为单片付费，整片 VIP
       const list = [];
       for (let i = 1; i <= count; i++) {
         let tag = '';
         if (cat === '电影' || cat === '纪录片') {
           tag = 'VIP';
-        } else if (needVip) {
-          if (i <= 2) tag = '点映';       // 前2集点映抢先
-          else if (i > count - 4) tag = 'SVIP'; // 末尾几集 SVIP
-          else if (i >= 4) tag = 'VIP';   // 中间大部分 VIP
-        } else if (i > count - 5) {
-          tag = 'VIP';                    // 普通内容末尾几集 VIP
+        } else if (count > 1) {
+          const freeEnd = Math.max(2, Math.floor(count * 0.2)); // 前约20%免费试看
+          const vipEnd  = Math.max(freeEnd + 1, Math.floor(count * 0.6)); // 20%~60% VIP
+          const svipEnd = Math.max(vipEnd + 1, Math.floor(count * 0.9));  // 60%~90% SVIP
+          if (i <= freeEnd) tag = '';
+          else if (i <= vipEnd) tag = 'VIP';
+          else if (i <= svipEnd) tag = 'SVIP';
+          else tag = '点映'; // 末尾点映抢先
         }
         list.push({ no: i, label: naming(i), tag });
       }
