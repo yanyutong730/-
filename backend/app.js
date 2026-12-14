@@ -26,10 +26,10 @@ app.use((req, res, next) => {
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 // API 路由
-app.use('/api', require('./routes/yyt-captcha'));
-app.use('/api', require('./routes/yyt-public'));
-app.use('/api/admin', require('./routes/yyt-admin'));
-app.use('/api/ai', require('./routes/yyt-ai'));
+app.use('/api', require('./routes/yyt-captcha'));// 验证码 1个
+app.use('/api', require('./routes/yyt-public'));// 前台 11个
+app.use('/api/admin', require('./routes/yyt-admin')); // 后台 21个
+app.use('/api/ai', require('./routes/yyt-ai'));// AI 3个
 
 // 统一 404
 app.use((req, res) => yytFail(res, 404, '接口不存在', 404));

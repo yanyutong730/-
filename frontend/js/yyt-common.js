@@ -4,19 +4,19 @@
  */
 const YYT_API_BASE = 'http://localhost:3000/api';
 
-// ========== API 请求封装 ==========
+// ========== API 请求封装 ==========连接方式：HTTP + RESTful API + JSON
 async function yytFetch(path, options = {}) {
   const token = localStorage.getItem('yytToken');
   const res = await fetch(YYT_API_BASE + path, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),// 登录态随请求带上
       ...(options.headers || {})
     }
   });
   const result = await res.json();
-  if (result.code === 401) {
+  if (result.code === 401) { /* 统一拦截跳登录 */
     localStorage.removeItem('yytToken');
     if (!location.pathname.endsWith('login.html')) {
       location.href = 'login.html?redirect=' + encodeURIComponent(location.pathname + location.search);

@@ -64,7 +64,7 @@ function yytLocalRecommend(title, tags, category) {
 }
 
 /**
- * 调用 OpenAI 兼容格式的大模型接口（阿里云百炼 / DeepSeek 等）
+ * 调用 OpenAI 兼容格式的大模型接口！！！！！！1！1！11！
  */
 async function yytCallLLM(title, tags, category) {
   const prompt = `你是腾讯视频的观影推荐助手。请为下面这部作品写一段 80-120 字的推荐理由，语气亲切自然，突出题材亮点，不要使用夸张营销词汇。
