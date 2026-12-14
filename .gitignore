@@ -9,3 +9,4 @@ output/
 backend/db/*.db-journal
 backend/db/*.db-shm
 backend/db/*.db-wal
+*.miora
