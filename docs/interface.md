@@ -286,3 +286,14 @@
 | 兼容性 | 不传验证码字段时接口仍放行，兼容早期接口文档与 Apifox 测试示例；前端登录/注册页强制填写并校验 |
 | 测试 | ✅ 生成成功（字符识别正确）；错误验证码→400 拒绝；正确验证码→登录成功；重复使用→400 拒绝；注册页错误/正确验证码校验均通过 |
 | 验证截图 | `docs/testing/captcha-page.png`：登录页图形验证码显示（彩色字符+干扰线），点击图片刷新 |
+
+
+## 十四、阶段补充：接入真实大模型（2026-12-14）
+| 项目 | 说明 |
+| --- | --- |
+| 平台 | 硅基流动（SiliconFlow），OpenAI 兼容接口 `https://api.siliconflow.cn/v1` |
+| 模型 | `Qwen/Qwen2.5-7B-Instruct`（账号可用 91 个模型，选轻量稳定款） |
+| 配置 | 密钥仅存服务端 `backend/.env`（已在 .gitignore，不进仓库）；`yyt-env.js` 纯 Node 加载，零第三方依赖 |
+| 接口 | `GET /api/ai/status` 返回 `mode:llm`；`POST /api/ai/recommend` 由 LLM 实时生成推荐理由 |
+| 安全 | 密钥只在服务端读取，前端无法访问；未配置或调用失败自动降级到本地算法，保证功能可演示 |
+| 实测 | ✅ status=llm；`双轨` 推荐理由返回 `source:llm`、`model:Qwen/Qwen2.5-7B-Instruct`，内容为模型实时生成（非模板） |

@@ -4,6 +4,8 @@
  */
 const express = require('express');
 const path = require('node:path');
+const { yytLoadEnv } = require('./yyt-env');
+yytLoadEnv(); // 必须在引入路由前加载，路由初始化时会读取密钥环境变量
 const { yytFail } = require('./yyt-common');
 
 const app = express();
