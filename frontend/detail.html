@@ -64,6 +64,10 @@
               <button class="yyt-btn-ghost" id="yyt-fav-btn">${fav.includes(videoId) ? '★ 已收藏' : '☆ 收藏'}</button>
               <button class="yyt-btn-ghost" id="yyt-ai-btn">✦ AI 推荐理由</button>
             </div>
+            <div id="yyt-ai-inline" style="display:none;margin-top:14px;padding:14px 18px;border-radius:10px;background:rgba(255,92,56,.07);border-left:3px solid var(--yyt-orange)">
+              <strong style="color:var(--yyt-orange);font-size:13px">✦ AI 推荐理由</strong>
+              <p id="yyt-ai-inline-text" style="color:#bbb;font-size:13px;line-height:1.8;margin-top:8px">AI 正在思考...</p>
+            </div>
           </div>
         </div>
 
@@ -119,12 +123,31 @@
 
       // AI 推荐理由（LLM 功能入口，阶段5接入真实接口）
       document.getElementById('yyt-ai-btn').onclick = async () => {
+        const btn = document.getElementById('yyt-ai-btn');
+        const inline = document.getElementById('yyt-ai-inline');
+        const inlineText = document.getElementById('yyt-ai-inline-text');
         const box = document.getElementById('yyt-ai-reason');
-        box.textContent = 'AI 正在思考...';
-        const r = await yytFetch('/ai/recommend', {
-          method: 'POST', body: JSON.stringify({ title: v.title, tags: v.tags, category: v.category_name })
-        });
-        box.textContent = r.code === 0 ? r.data.reason : 'AI 服务暂不可用：' + r.message;
+        // 就地展示：点按钮立刻有反馈，结果展开在按钮下方并滚动到可见处
+        inline.style.display = 'block';
+        inlineText.textContent = '✦ AI 正在思考，正在为你生成推荐理由...';
+        btn.textContent = '生成中...'; btn.disabled = true;
+        btn.style.opacity = '.6'; btn.style.cursor = 'wait';
+        inline.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        try {
+          const r = await yytFetch('/ai/recommend', {
+            method: 'POST', body: JSON.stringify({ title: v.title, tags: v.tags, category: v.category_name })
+          });
+          const text = r.code === 0 ? r.data.reason : 'AI 服务暂不可用：' + r.message;
+          inlineText.textContent = text;
+          box.textContent = text; // 底部展示区同步
+        } catch (e) {
+          const msg = 'AI 服务连接失败，请检查后端服务是否已启动（' + e.message + '）';
+          inlineText.textContent = msg;
+          box.textContent = msg;
+        } finally {
+          btn.textContent = '✦ AI 推荐理由'; btn.disabled = false;
+          btn.style.opacity = '1'; btn.style.cursor = 'pointer';
+        }
       };
     }
 
