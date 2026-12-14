@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-14 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>在线播放 - 腾讯视频</title>
+  <link rel="stylesheet" href="css/yyt-main.css">
+  <style>
+    /* ========== 播放页专属样式 ========== */
+    .yyt-play-wrap { max-width: 1200px; margin: 24px auto; }
+    .yyt-play-crumb { color: var(--yyt-muted); font-size: 13px; margin-bottom: 16px; }
+    .yyt-play-crumb a:hover { color: var(--yyt-orange); }
+    .yyt-play-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+    @media (max-width: 1100px) { .yyt-play-grid { grid-template-columns: 1fr; } }
+
+    /* 播放器 */
+    .yyt-stage { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden;
+      background: #000 center/cover no-repeat; display: flex; align-items: center; justify-content: center; }
+    .yyt-stage-mask { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.55)); }
+    .yyt-stage-center { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .yyt-stage-btn { width: 76px; height: 76px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85);
+      background: rgba(0,0,0,.35); color: #fff; font-size: 28px; cursor: pointer; transition: .25s;
+      display: flex; align-items: center; justify-content: center; padding-left: 5px; }
+    .yyt-stage-btn:hover { background: var(--yyt-orange); border-color: var(--yyt-orange); transform: scale(1.08); }
+    .yyt-stage-title { color: #fff; font-size: 15px; text-shadow: 0 2px 8px #000; }
+    .yyt-stage-lock { position: absolute; z-index: 3; inset: 0; background: rgba(0,0,0,.55);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; }
+    .yyt-stage-lock .yyt-lock-icon { font-size: 42px; }
+    .yyt-stage-lock p { color: #f0d9a8; font-size: 15px; }
+    .yyt-stage-lock h3 { color: #fff; font-size: 20px; }
+    .yyt-stage-ctrl { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 46px;
+      display: flex; align-items: center; gap: 12px; padding: 0 16px; background: linear-gradient(transparent, rgba(0,0,0,.8)); }
+    .yyt-stage-ctrl .yyt-ctrl-btn { color: #fff; background: none; border: 0; cursor: pointer; font-size: 16px; }
+    .yyt-stage-bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }
+    .yyt-stage-bar i { display: block; height: 100%; background: var(--yyt-orange); width: 0; transition: width .3s; }
+    .yyt-stage-ctrl .yyt-ctrl-time { color: #ddd; font-size: 12px; min-width: 90px; text-align: right; }
+
+    /* 标题与信息 */
+    .yyt-play-info h1 { font-size: 24px; color: #fff; margin: 16px 0 10px; }
+    .yyt-play-meta { display: flex; flex-wrap: wrap; gap: 10px; color: var(--yyt-muted); font-size: 13px; }
+    .yyt-play-meta span { padding: 3px 9px; background: var(--yyt-panel); border-radius: 4px; }
+    .yyt-play-desc { color: #bbb; line-height: 1.9; font-size: 13px; margin-top: 14px; }
+
+    /* 选集侧栏 */
+    .yyt-ep-panel { background: var(--yyt-panel); border-radius: 10px; padding: 18px; }
+    .yyt-ep-panel h3 { color: #fff; font-size: 17px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .yyt-ep-panel h3::before { content: ''; width: 4px; height: 18px; background: var(--yyt-orange); border-radius: 2px; }
+    .yyt-ep-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .yyt-ep-tab { padding: 5px 14px; border-radius: 20px; background: var(--yyt-card); color: var(--yyt-muted);
+      font-size: 13px; cursor: pointer; border: 1px solid transparent; }
+    .yyt-ep-tab.yyt-on { color: #fff; border-color: var(--yyt-orange); background: rgba(255,92,56,.15); }
+    .yyt-ep-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
+    @media (max-width: 500px) { .yyt-ep-grid { grid-template-columns: repeat(4, 1fr); } }
+    .yyt-ep-grid::-webkit-scrollbar { width: 5px; }
+    .yyt-ep-grid::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+    .yyt-ep { position: relative; aspect-ratio: 1/1; border-radius: 6px; background: var(--yyt-card); color: #ddd;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; border: 1px solid transparent; transition: .2s; }
+    .yyt-ep:hover { background: #303036; color: #fff; }
+    .yyt-ep.yyt-playing { border-color: var(--yyt-orange); color: var(--yyt-orange); background: rgba(255,92,56,.12); }
+    .yyt-ep .yyt-ep-tag { position: absolute; top: -6px; right: -6px; font-size: 10px; padding: 1px 4px; border-radius: 3px; color: #fff; line-height: 1.4; }
+    .yyt-tag-vip { background: linear-gradient(135deg,#f7d488,#c9993f); color: #4a3200 !important; }
+    .yyt-tag-svip { background: linear-gradient(135deg,#c8a2ff,#7b52c9); }
+    .yyt-tag-preview { background: linear-gradient(135deg,#ff8a65,#e53935); }
+    .yyt-ep-notice { margin-top: 14px; font-size: 12px; color: var(--yyt-muted); line-height: 1.7; }
+
+    /* 会员引导条 */
+    .yyt-vip-banner { margin-top: 16px; padding: 16px 18px; border-radius: 10px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; background: linear-gradient(100deg,#3a2f1a,#1a1712); border: 1px solid #5a4723; }
+    .yyt-vip-banner .yyt-vip-txt strong { color: #f0d9a8; font-size: 15px; }
+    .yyt-vip-banner .yyt-vip-txt p { color: #a99b7d; font-size: 12px; margin-top: 4px; }
+    .yyt-vip-open { background: linear-gradient(135deg,#f7d488,#c9993f); color: #3a2800; font-weight: 700;
+      padding: 9px 20px; border-radius: 20px; font-size: 13px; white-space: nowrap; cursor: pointer; border: 0; }
+    .yyt-vip-open:hover { filter: brightness(1.08); }
+
+    /* 推荐 */
+    .yyt-play-related { margin-top: 32px; }
+  </style>
+</head>
+<body>
+  <canvas id="yyt-canvas"></canvas>
+  <header class="yyt-header">
+    <a href="index.html" class="yyt-logo"><span class="yyt-logo-mark">腾</span>腾讯视频</a>
+    <form class="yyt-search" id="yyt-search-form">
+      <input type="text" id="yyt-search-input" placeholder="搜索你感兴趣的视频">
+      <button type="submit" class="yyt-search-btn"><i class="yyt-icon">&#xe611;</i></button>
+    </form>
+    <nav class="yyt-header-right">
+      <a href="profile.html" class="yyt-header-link"><i class="yyt-icon">&#xe61f;</i>我的</a>
+      <div id="yyt-auth-area" style="display:flex;align-items:center;gap:16px"></div>
+    </nav>
+  </header>
+  <main class="yyt-main yyt-container">
+    <div class="yyt-play-wrap" id="yyt-play-root"></div>
+  </main>
+  <a href="#" id="yyt-back-top" class="yyt-btn-ghost" style="position:fixed;right:24px;bottom:32px;opacity:0;transition:opacity .3s;border-radius:50%;width:42px;height:42px;padding:0">↑</a>
+
+  <!-- 开通会员弹层 -->
+  <div id="yyt-pay-mask" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.75);align-items:center;justify-content:center">
+    <div style="width:min(420px,92vw);background:var(--yyt-panel);border-radius:14px;padding:28px;text-align:center;border:1px solid #5a4723">
+      <div style="font-size:38px">🔒</div>
+      <h3 style="color:#f0d9a8;margin:12px 0">该集需要开通会员</h3>
+      <p style="color:#bbb;line-height:1.8;font-size:13px;margin-bottom:20px">开通 VIP / SVIP 可解锁全集，抢先看点映内容。</p>
+      <button class="yyt-vip-open" id="yyt-pay-go" style="border:0;padding:10px 28px">立即开通会员</button>
+      <button id="yyt-pay-cancel" style="display:block;margin:14px auto 0;background:none;border:0;color:var(--yyt-muted);cursor:pointer">稍后再说</button>
+    </div>
+  </div>
+
+  <script src="js/yyt-common.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const videoId = params.get('id') || 1;
+    let VIDEO = null;
+
+    // 按分类生成选集（仿腾讯视频：剧集/综艺按期，电影单片）
+    function buildEpisodes(v) {
+      const cat = v.category_name || '';
+      let count = 1, unit = '正片', naming = i => i;
+      if (cat === '电视剧' || cat === '动漫' || cat === '短剧' || cat === '少儿') {
+        count = cat === '短剧' ? 30 : (cat === '少儿' ? 20 : 32); unit = '集';
+      } else if (cat === '综艺') { count = 14; unit = '期'; }
+      else if (cat === '纪录片') { count = 8; unit = '集'; }
+      else if (cat === 'NBA' || cat === '体育') { count = 12; unit = '场'; }
+      // 热门/高播放视频更多集需要会员；电影类整片需 VIP
+      const needVip = v.hot || v.views > 900000;
+      const list = [];
+      for (let i = 1; i <= count; i++) {
+        let tag = '';
+        if (cat === '电影' || cat === '纪录片') {
+          tag = 'VIP';
+        } else if (needVip) {
+          if (i <= 2) tag = '点映';       // 前2集点映抢先
+          else if (i > count - 4) tag = 'SVIP'; // 末尾几集 SVIP
+          else if (i >= 4) tag = 'VIP';   // 中间大部分 VIP
+        } else if (i > count - 5) {
+          tag = 'VIP';                    // 普通内容末尾几集 VIP
+        }
+        list.push({ no: i, label: naming(i), tag });
+      }
+      return { list, unit, count };
+    }
+
+    function tagHtml(tag) {
+      if (!tag) return '';
+      const cls = tag === 'SVIP' ? 'yyt-tag-svip' : (tag === '点映' ? 'yyt-tag-preview' : 'yyt-tag-vip');
+      return '<span class="yyt-ep-tag ' + cls + '">' + tag + '</span>';
+    }
+    function isVipTag(tag) { return tag === 'VIP' || tag === 'SVIP' || tag === '点映'; }
+
+    async function load() {
+      const r = await yytFetch('/videos/detail?id=' + videoId);
+      if (r.code !== 0) { document.getElementById('yyt-play-root').innerHTML = '<div class="yyt-empty">视频不存在或已下架</div>'; return; }
+      const v = r.data; VIDEO = v;
+      document.title = v.title + ' - 在线播放 - 腾讯视频';
+      const ep = buildEpisodes(v);
+      const root = document.getElementById('yyt-play-root');
+      root.innerHTML = `
+        <div class="yyt-play-crumb"><a href="index.html">首页</a> / <a href="tv.html">${v.category_name}</a> / ${v.title}</div>
+        <div class="yyt-play-grid">
+          <div>
+            <div class="yyt-stage" id="yyt-stage" style="background-image:url('${v.cover}')">
+              <div class="yyt-stage-mask"></div>
+              <div class="yyt-stage-center" id="yyt-stage-center">
+                <button class="yyt-stage-btn" id="yyt-stage-btn">▶</button>
+                <div class="yyt-stage-title">${v.title} · 第1${ep.unit}</div>
+              </div>
+              <div class="yyt-stage-lock" id="yyt-stage-lock" style="display:none">
+                <div class="yyt-lock-icon">🔒</div><h3 id="yyt-lock-title">该集需要开通会员</h3>
+                <p>开通会员解锁全集，抢先看点映内容</p>
+                <button class="yyt-vip-open" id="yyt-lock-open">立即开通会员</button>
+              </div>
+              <div class="yyt-stage-ctrl">
+                <button class="yyt-ctrl-btn" id="yyt-ctrl-play">⏸</button>
+                <div class="yyt-stage-bar"><i id="yyt-stage-progress"></i></div>
+                <span class="yyt-ctrl-time" id="yyt-ctrl-time">00:00 / 45:00</span>
+              </div>
+            </div>
+            <div class="yyt-play-info">
+              <h1>${v.title}</h1>
+              <div class="yyt-play-meta">
+                <span>${v.category_name}</span><span>${v.year}</span><span>${v.area}</span>
+                <span>${v.duration}</span><span>${v.views.toLocaleString()}次播放</span>
+              </div>
+              <p class="yyt-play-desc">${v.description}</p>
+            </div>
+            <div class="yyt-vip-banner">
+              <div class="yyt-vip-txt"><strong>👑 开通会员，解锁精彩全集</strong><p>VIP / SVIP 专享 · 点映抢先看 · 免广告</p></div>
+              <button class="yyt-vip-open" id="yyt-vip-open">立即开通</button>
+            </div>
+            <section class="yyt-play-related">
+              <div class="yyt-section-head"><h2 class="yyt-section-title">相关推荐</h2></div>
+              <div class="yyt-card-grid" id="yyt-related-grid"></div>
+            </section>
+          </div>
+          <div class="yyt-ep-panel">
+            <h3>选集</h3>
+            <div class="yyt-ep-tabs" id="yyt-ep-tabs"></div>
+            <div class="yyt-ep-grid" id="yyt-ep-grid"></div>
+            <div class="yyt-ep-notice">💡 带有 VIP / SVIP / 点映 标识的剧集需要开通对应会员后观看。本页为课程演示，播放为模拟效果。</div>
+          </div>
+        </div>`;
+
+      renderEpisodes(ep, v);
+      document.getElementById('yyt-related-grid').innerHTML = v.related.map(yytCardHtml).join('');
+
+      // 会员按钮
+      document.getElementById('yyt-vip-open').onclick = goVip;
+      document.getElementById('yyt-lock-open').onclick = goVip;
+      document.getElementById('yyt-pay-go').onclick = goVip;
+      document.getElementById('yyt-pay-cancel').onclick = () => document.getElementById('yyt-pay-mask').style.display = 'none';
+      // 播放器播放模拟
+      const stageBtn = document.getElementById('yyt-stage-btn');
+      const ctrlBtn = document.getElementById('yyt-ctrl-play');
+      let playing = false, sec = 0;
+      const togglePlay = () => {
+        if (!yytCurrentUnlocked) { showPay(); return; }
+        playing = !playing;
+        stageBtn.textContent = playing ? '❚❚' : '▶';
+        ctrlBtn.textContent = playing ? '▶' : '⏸';
+        if (playing) {
+          const t = setInterval(() => {
+            if (!playing || !document.getElementById('yyt-stage-btn')) return clearInterval(t);
+            sec += 5;
+            document.getElementById('yyt-stage-progress').style.width = Math.min(100, sec / 27) + '%';
+            document.getElementById('yyt-ctrl-time').textContent =
+              String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0') + ' / 45:00';
+            if (sec >= 2700) { playing = false; stageBtn.textContent = '▶'; ctrlBtn.textContent = '⏸'; clearInterval(t); }
+          }, 1000);
+        }
+      };
+      stageBtn.onclick = togglePlay;
+      ctrlBtn.onclick = togglePlay;
+    }
+
+    let yytCurrentUnlocked = true;
+    function renderEpisodes(ep, v) {
+      const tabs = document.getElementById('yyt-ep-tabs');
+      const grid = document.getElementById('yyt-ep-grid');
+      const groups = ep.count > 20 ? [
+        { name: '1-' + Math.ceil(ep.count/2), from: 1, to: Math.ceil(ep.count/2) },
+        { name: (Math.ceil(ep.count/2)+1) + '-' + ep.count, from: Math.ceil(ep.count/2)+1, to: ep.count }
+      ] : [];
+      const render = (from, to) => {
+        grid.innerHTML = ep.list.filter(e => e.no >= from && e.no <= to).map((e, idx) =>
+          '<div class="yyt-ep" data-no="' + e.no + '" data-tag="' + e.tag + '">' + e.label + tagHtml(e.tag) + '</div>'
+        ).join('');
+        grid.querySelectorAll('.yyt-ep').forEach(el => el.onclick = () => selectEp(el, ep));
+      };
+      const tabDefs = groups.length ? groups : [{ name: '全' + ep.count + ep.unit, from: 1, to: ep.count }];
+      tabs.innerHTML = tabDefs.map((g, i) => '<span class="yyt-ep-tab' + (i===0?' yyt-on':'') + '" data-i="' + i + '">' + g.name + '</span>').join('');
+      tabs.querySelectorAll('.yyt-ep-tab').forEach((tab, i) => tab.onclick = () => {
+        tabs.querySelectorAll('.yyt-ep-tab').forEach(t => t.classList.remove('yyt-on'));
+        tab.classList.add('yyt-on');
+        render(tabDefs[i].from, tabDefs[i].to);
+      });
+      render(tabDefs[0].from, tabDefs[0].to);
+      // 默认选中第1集
+      yytCurrentUnlocked = !isVipTag(ep.list[0].tag);
+    }
+
+    function selectEp(el, ep) {
+      const tag = el.dataset.tag;
+      if (isVipTag(tag)) {
+        if (!yytIsLogin()) { location.href = 'login.html?redirect=' + encodeURIComponent('play.html?id=' + videoId); return; }
+        yytCurrentUnlocked = false;
+        document.getElementById('yyt-stage-lock').style.display = 'flex';
+        document.getElementById('yyt-lock-title').textContent = '第' + el.dataset.no + '集需要' + tag + '会员';
+        document.getElementById('yyt-stage-center').style.display = 'none';
+        showPay();
+      } else {
+        yytCurrentUnlocked = true;
+        document.getElementById('yyt-stage-lock').style.display = 'none';
+        document.getElementById('yyt-stage-center').style.display = 'flex';
+        document.querySelector('.yyt-stage-title').textContent = VIDEO.title + ' · 第' + el.dataset.no + '集';
+      }
+      document.querySelectorAll('.yyt-ep').forEach(x => x.classList.remove('yyt-playing'));
+      el.classList.add('yyt-playing');
+    }
+    function showPay() { document.getElementById('yyt-pay-mask').style.display = 'flex'; }
+    function goVip() { location.href = 'vip.html'; }
+
+    load();
+  </script>
+</body>
+</html>

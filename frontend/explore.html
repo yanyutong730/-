@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- 姓名：闫雨桐  学号：24001010730  时间：2026-12-14 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>探索 - 腾讯视频</title>
+  <link rel="stylesheet" href="css/yyt-main.css">
+  <style>
+    .yyt-explore-hero { padding: 36px 0 22px; }
+    .yyt-explore-hero h1 { font-size: 28px; color: #fff; margin-bottom: 8px; }
+    .yyt-explore-hero p { color: var(--yyt-muted); font-size: 14px; }
+    .yyt-explore-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 26px; }
+    .yyt-explore-tab { padding: 8px 20px; border-radius: 22px; background: var(--yyt-card); color: var(--yyt-muted);
+      cursor: pointer; font-size: 14px; transition: .2s; }
+    .yyt-explore-tab:hover { color: #fff; }
+    .yyt-explore-tab.yyt-on { background: var(--yyt-orange); color: #fff; }
+    .yyt-entry-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+    .yyt-entry { background: var(--yyt-panel); border-radius: 12px; padding: 22px 16px; text-align: center;
+      cursor: pointer; transition: .25s; border: 1px solid transparent; }
+    .yyt-entry:hover { transform: translateY(-4px); border-color: var(--yyt-orange); background: var(--yyt-card); }
+    .yyt-entry .yyt-entry-ico { font-size: 34px; margin-bottom: 10px; }
+    .yyt-entry strong { display: block; color: #fff; font-size: 15px; }
+    .yyt-entry span { display: block; color: var(--yyt-muted); font-size: 12px; margin-top: 5px; }
+    .yyt-history-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .yyt-history-chip { padding: 8px 16px; background: var(--yyt-panel); border-radius: 20px; color: #ddd;
+      font-size: 13px; cursor: pointer; border: 1px solid rgba(255,255,255,.08); }
+    .yyt-history-chip:hover { border-color: var(--yyt-orange); color: #fff; }
+    .yyt-info-card { background: var(--yyt-panel); border-radius: 12px; padding: 24px; color: #bbb; line-height: 1.9; margin-bottom: 16px; }
+    .yyt-info-card h3 { color: #fff; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <canvas id="yyt-canvas"></canvas>
+  <header class="yyt-header">
+    <a href="index.html" class="yyt-logo"><span class="yyt-logo-mark">腾</span>腾讯视频</a>
+    <form class="yyt-search" id="yyt-search-form">
+      <input type="text" id="yyt-search-input" placeholder="搜索你感兴趣的视频">
+      <button type="submit" class="yyt-search-btn"><i class="yyt-icon">&#xe611;</i></button>
+    </form>
+    <nav class="yyt-header-right">
+      <a href="profile.html" class="yyt-header-link"><i class="yyt-icon">&#xe61f;</i>我的</a>
+      <div id="yyt-auth-area" style="display:flex;align-items:center;gap:16px"></div>
+    </nav>
+  </header>
+  <aside class="yyt-sidebar">
+    <a href="index.html" class="yyt-side-item"><i class="yyt-icon">&#xe609;</i>首页</a>
+    <a href="tv.html" class="yyt-side-item"><i class="yyt-icon">&#xe611;</i>电视剧</a>
+    <a href="movie.html" class="yyt-side-item"><i class="yyt-icon">&#xe605;</i>电影</a>
+    <a href="variety.html" class="yyt-side-item"><i class="yyt-icon">&#xe781;</i>综艺</a>
+  </aside>
+  <main class="yyt-main yyt-container yyt-list-layout">
+    <div class="yyt-explore-hero">
+      <h1 id="yyt-explore-title">探索</h1>
+      <p id="yyt-explore-desc"></p>
+    </div>
+    <div class="yyt-explore-tabs" id="yyt-explore-tabs"></div>
+    <div id="yyt-explore-body"></div>
+    <footer class="yyt-footer"><p>腾讯视频（仿） · 高级网页设计 I 三级项目 · 闫雨桐 24001010730</p></footer>
+  </main>
+  <a href="#" id="yyt-back-top" class="yyt-btn-ghost" style="position:fixed;right:24px;bottom:32px;opacity:0;transition:opacity .3s;border-radius:50%;width:42px;height:42px;padding:0">↑</a>
+  <script src="js/yyt-common.js"></script>
+  <script>
+    const TABS = {
+      game: { title: '游戏专区', desc: '热门游戏与电竞内容，精彩赛事一网打尽。',
+        entries: [
+          ['🎮','王者荣耀','电竞 · 手游','movie.html'], ['⚔️','英雄联盟','电竞 · 端游','tv.html?category=9'],
+          ['🏀','NBA 赛事','体育 · 篮球','tv.html?category=8'], ['🎯','和平精英','电竞 · 手游','movie.html'],
+          ['🏆','电竞赛事','直播 · 赛事','tv.html?category=9'], ['🕹️','经典游戏','怀旧 · 合集','variety.html']
+        ]},
+      shortcut: { title: '快捷访问', desc: '一键直达你常看的频道与专区。',
+        entries: [
+          ['📺','电视剧','热播剧集','tv.html?category=1'], ['🎬','电影','院线经典','movie.html'],
+          ['🎤','综艺','热门综艺','variety.html'], ['🎌','动漫','精彩番剧','tv.html?category=4'],
+          ['🧒','少儿','欢乐动画','tv.html?category=7'], ['🎞️','纪录片','优质纪录','tv.html?category=5'],
+          ['⏱️','短剧','精品微短剧','tv.html?category=6'], ['🏀','NBA','篮球赛事','tv.html?category=8'],
+          ['👑','VIP 会员','会员专区','vip.html']
+        ]},
+      history: { title: '观看历史', desc: '查看你最近的搜索记录。' },
+      creator: { title: '创作中心', desc: '创作者专区，分享你的精彩内容。' },
+      app: { title: '应用中心', desc: '发现更多精彩应用与专区。',
+        entries: [
+          ['📱','手机端','随时随地看','about.html'], ['🖥️','PC 客户端','高清大屏','about.html'],
+          ['📺','TV 投屏','客厅共享','about.html'], ['🎧','听书','解放双眼','about.html'],
+          ['📚','知识专区','纪录片合集','tv.html?category=5'], ['👑','会员中心','开通会员','vip.html']
+        ]}
+    };
+    const order = ['game','shortcut','history','creator','app'];
+    const labels = { game:'游戏', shortcut:'快捷访问', history:'历史', creator:'创作', app:'应用' };
+    let current = new URLSearchParams(location.search).get('tab') || 'shortcut';
+    if (!TABS[current]) current = 'shortcut';
+
+    function render() {
+      const cfg = TABS[current];
+      document.title = cfg.title + ' - 腾讯视频';
+      document.getElementById('yyt-explore-title').textContent = cfg.title;
+      document.getElementById('yyt-explore-desc').textContent = cfg.desc;
+      document.getElementById('yyt-explore-tabs').innerHTML = order.map(k =>
+        '<a href="explore.html?tab=' + k + '" class="yyt-explore-tab' + (k===current?' yyt-on':'') + '">' + labels[k] + '</a>'
+      ).join('');
+      const body = document.getElementById('yyt-explore-body');
+      if (current === 'history') { renderHistory(body); return; }
+      if (current === 'creator') { renderCreator(body); return; }
+      body.innerHTML = '<div class="yyt-entry-grid">' + cfg.entries.map(e => `
+        <a class="yyt-entry" href="${e[3]}"><div class="yyt-entry-ico">${e[0]}</div><strong>${e[1]}</strong><span>${e[2]}</span></a>
+      `).join('') + '</div>';
+    }
+    function renderHistory(body) {
+      const h = yytGetHistory();
+      body.innerHTML = '<div class="yyt-info-card"><h3>最近的搜索</h3>' +
+        (h.length ? '<div class="yyt-history-list">' + h.map(k =>
+          '<a href="search.html?kw=' + encodeURIComponent(k) + '" class="yyt-history-chip">🔍 ' + k + '</a>').join('') + '</div>'
+          : '<p>暂无搜索记录，去搜索框找点喜欢的内容吧。</p>') +
+        '</div>';
+    }
+    function renderCreator(body) {
+      body.innerHTML = `
+        <div class="yyt-info-card"><h3>✦ 创作者入驻</h3>
+          <p>腾讯视频创作中心为创作者提供内容发布、数据管理与收益结算等能力。本项目为课程仿站演示，创作功能以静态展示为主。</p></div>
+        <div class="yyt-entry-grid">
+          <a class="yyt-entry" href="vip.html"><div class="yyt-entry-ico">🎬</div><strong>投稿指南</strong><span>了解发布流程</span></a>
+          <a class="yyt-entry" href="about.html"><div class="yyt-entry-ico">📊</div><strong>数据看板</strong><span>查看播放数据</span></a>
+          <a class="yyt-entry" href="about.html"><div class="yyt-entry-ico">💰</div><strong>收益中心</strong><span>创作收益说明</span></a>
+          <a class="yyt-entry" href="vip.html"><div class="yyt-entry-ico">👑</div><strong>会员权益</strong><span>开通专享权益</span></a>
+        </div>`;
+    }
+    render();
+  </script>
+</body>
+</html>

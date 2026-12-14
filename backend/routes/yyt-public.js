@@ -74,41 +74,41 @@ router.get('/videos/detail', (req, res) => {
   yytOk(res, { ...video, related });
 });
 
-// GET /api/videos/search?kw=xxx&page=1&size=12 - 搜索（多字段分词 + 相关度排序）
+// GET /api/videos/search?kw=xxx&page=1&size=12 - 搜索（精准匹配 + 相关度排序）
 router.get('/videos/search', (req, res) => {
   const kw = (req.query.kw || '').trim();
   const page = Math.max(1, parseInt(req.query.page) || 1);
   const size = Math.min(50, Math.max(1, parseInt(req.query.size) || 12));
   if (!kw) return yytOk(res, { list: [], total: 0, page, size });
 
-  // 关键词按空白/逗号/顿号拆成词元，逐一在多个字段中匹配，任一命中即召回
+  // 只在标题/标签/分类名中匹配，不再匹配简介/地区——避免"搜喜跳出疯狂动物城"这类误召回
+  // 词元按空白/逗号/顿号/斜杠拆分；多个词元为 AND（都命中），单个词元直接匹配
   const terms = kw.split(/[\s,，、/]+/).map(s => s.trim()).filter(Boolean);
-  const fields = ['v.title', 'v.tags', 'v.description', 'c.category_name', 'v.area'];
+  const fields = ['v.title', 'v.tags', 'c.category_name'];
   const escLike = s => s.replace(/[\\%_]/g, '\\$&');
 
-  // 召回条件：每个词元在任一字段命中（字段间 OR、词元间 OR）
+  // 召回：每个词元都必须在任一字段命中（词元间 AND）
   const termConds = terms.map(() =>
     '(' + fields.map(f => `${f} LIKE ? ESCAPE '\\'`).join(' OR ') + ')'
   );
-  const where = termConds.join(' OR ');
+  const where = termConds.join(' AND ');
   const whereParams = [];
   terms.forEach(t => {
     const like = `%${escLike(t)}%`;
     fields.forEach(() => whereParams.push(like));
   });
 
-  // 相关度：标题完全相等 > 标题命中 > 标签 > 分类名 > 简介，再按播放量兜底排序
+  // 相关度：标题完全相等 > 标题命中 > 标签 > 分类名，再按播放量兜底
   const scoreExpr = terms.map(() =>
     '(CASE WHEN v.title = ? THEN 8 ELSE 0 END' +
     " + CASE WHEN v.title LIKE ? ESCAPE '\\' THEN 4 ELSE 0 END" +
     " + CASE WHEN v.tags LIKE ? ESCAPE '\\' THEN 3 ELSE 0 END" +
-    " + CASE WHEN c.category_name LIKE ? ESCAPE '\\' THEN 2 ELSE 0 END" +
-    " + CASE WHEN v.description LIKE ? ESCAPE '\\' THEN 1 ELSE 0 END)"
+    " + CASE WHEN c.category_name LIKE ? ESCAPE '\\' THEN 2 ELSE 0 END)"
   ).join(' + ');
   const scoreParams = [];
   terms.forEach(t => {
     const like = `%${escLike(t)}%`;
-    scoreParams.push(escLike(t), like, like, like, like);
+    scoreParams.push(escLike(t), like, like, like);
   });
 
   const baseFrom = `FROM yyt_video v LEFT JOIN yyt_category c ON v.category_id = c.category_id WHERE ${where}`;

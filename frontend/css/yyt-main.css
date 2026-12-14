@@ -148,10 +148,16 @@ button { cursor: pointer; }
   background-color: #121216; overflow: hidden;
 }
 .yyt-banner-slide.yyt-active { opacity: 1; transform: scale(1); }
-/* 主视觉层：横版轮播图清晰铺满 banner */
+/* 铺底层：同图放大虚化，填充两侧留白，避免黑边难看 */
+.yyt-banner-blur {
+  position: absolute; inset: -40px;
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+  filter: blur(38px) brightness(.42) saturate(1.2); transform: scale(1.12);
+}
+/* 主视觉层：完整显示整张海报（含横版/竖版），contain 不裁切、右对齐避开左侧文案 */
 .yyt-banner-bg {
   position: absolute; inset: 0;
-  background-size: cover; background-position: center; background-repeat: no-repeat;
+  background-size: contain; background-position: right center; background-repeat: no-repeat;
 }
 /* 左侧文案遮罩，保证文字在图上可读 */
 .yyt-banner-slide::after {

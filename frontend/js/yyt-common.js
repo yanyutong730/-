@@ -54,13 +54,20 @@ function yytInitBanner(slides, thumbsId) {
     const el = document.createElement('div');
     el.className = 'yyt-banner-slide' + (i === 0 ? ' yyt-active' : '');
     // 横版轮播图：主视觉图铺满 banner，左侧渐变遮罩承载文案
+    const playHref = s.video_id ? 'play.html?id=' + s.video_id : 'search.html?kw=' + encodeURIComponent(s.title);
     el.innerHTML = `
+      <div class="yyt-banner-blur" style="background-image:url('${s.cover}')"></div>
       <div class="yyt-banner-bg" style="background-image:url('${s.cover}')"></div>
       <div class="yyt-banner-copy">
         <span class="yyt-banner-tag">${s.category_name || '精选推荐'}</span>
         <h1>${s.title}</h1><p>${s.description || '精彩内容，立即观看'}</p>
-        <a href="${s.video_id ? 'detail.html?id=' + s.video_id : 'search.html?kw=' + encodeURIComponent(s.title)}" class="yyt-btn-play">${s.video_id ? '▶ 立即播放' : '▶ 查看相关'}</a>
+        <a href="${playHref}" class="yyt-btn-play">${s.video_id ? '▶ 立即播放' : '▶ 查看相关'}</a>
       </div>`;
+    // 轮播封面整图可点击跳转播放（点击封面/标题，但不拦截按钮与左右箭头）
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('.yyt-btn-play') || e.target.closest('.yyt-banner-arrow')) return;
+      location.href = playHref;
+    });
     wrap.appendChild(el);
     return el;
   });
@@ -212,11 +219,11 @@ function yytInitHeaderTools() {
   box.className = 'yyt-header-tools';
   box.innerHTML = `
     <a href="vip.html" class="yyt-header-tool yyt-tool-vip"><i class="yyt-icon-extra yyt-ico-huiyuan"></i>会员</a>
-    <a href="#" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-youxi"></i>游戏</a>
-    <a href="#" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-kuaijie"></i>快捷访问</a>
-    <a href="#" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-lishi"></i>历史</a>
-    <a href="#" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-chuangzuo"></i>创作</a>
-    <a href="#" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-yingyong"></i>应用</a>`;
+    <a href="explore.html?tab=game" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-youxi"></i>游戏</a>
+    <a href="explore.html?tab=shortcut" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-kuaijie"></i>快捷访问</a>
+    <a href="explore.html?tab=history" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-lishi"></i>历史</a>
+    <a href="explore.html?tab=creator" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-chuangzuo"></i>创作</a>
+    <a href="explore.html?tab=app" class="yyt-header-tool"><i class="yyt-icon-extra yyt-ico-yingyong"></i>应用</a>`;
   const right = header.querySelector('.yyt-header-right');
   if (right) header.insertBefore(box, right);
   else header.appendChild(box);

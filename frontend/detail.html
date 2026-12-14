@@ -60,7 +60,7 @@
             <p class="yyt-detail-desc">${v.description}</p>
             <p class="yyt-detail-desc" style="font-size:13px">标签：${v.tags}</p>
             <div class="yyt-detail-actions">
-              <button class="yyt-btn-primary" onclick="document.querySelector('.yyt-player').scrollIntoView({behavior:'smooth'})">▶ 立即播放</button>
+              <a href="play.html?id=${v.video_id}" class="yyt-btn-primary">▶ 立即播放</a>
               <button class="yyt-btn-ghost" id="yyt-fav-btn">${fav.includes(videoId) ? '★ 已收藏' : '☆ 收藏'}</button>
               <button class="yyt-btn-ghost" id="yyt-ai-btn">✦ AI 推荐理由</button>
             </div>
