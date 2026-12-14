@@ -56,7 +56,6 @@ function yytInitBanner(slides, thumbsId) {
     // 横版轮播图：主视觉图铺满 banner，左侧渐变遮罩承载文案
     const playHref = s.video_id ? 'play.html?id=' + s.video_id : 'search.html?kw=' + encodeURIComponent(s.title);
     el.innerHTML = `
-      <div class="yyt-banner-blur" style="background-image:url('${s.cover}')"></div>
       <div class="yyt-banner-bg" style="background-image:url('${s.cover}')"></div>
       <div class="yyt-banner-copy">
         <span class="yyt-banner-tag">${s.category_name || '精选推荐'}</span>
