@@ -121,6 +121,93 @@ router.post('/recommend', async (req, res) => {
   return yytOk(res, { reason, source: 'local', model: 'yyt-local-engine' }, 'AI 推荐理由生成成功');
 });
 
+/**
+ * 本地问答降级（未配置密钥或调用失败时）
+ * 基于视频信息和问题关键词给出结构化回答
+ */
+function yytLocalAsk(title, tags, category, question) {
+  const q = String(question || '');
+  const desc = {
+    '讲什么': `《${title}》属于${category || '综合'}类作品，标签有${tags || '等多种元素'}，围绕核心剧情展开，情节推进紧凑。`,
+    '好看': `《${title}》值得一看：题材鲜明、制作扎实，${tags ? '集合了' + tags + '等看点，' : ''}适合喜欢${category || '此类题材'}的观众。`,
+    '演员': `《${title}》的主创阵容强大，演员表演投入，角色塑造立体。（本地演示回答）`,
+    '结局': `关于《${title}》的结局，建议观看正片了解完整剧情，这里不做剧透。（本地演示回答）`,
+    '会员': `《${title}》部分集数需要开通 VIP / SVIP 观看，末尾为点映抢先内容。`
+  };
+  let answer = '';
+  if (/讲什么|剧情|内容|介绍/.test(q)) answer = desc['讲什么'];
+  else if (/好看|值得|推荐|评价/.test(q)) answer = desc['好看'];
+  else if (/演员|主演|谁演/.test(q)) answer = desc['演员'];
+  else if (/结局|大结局|剧透/.test(q)) answer = desc['结局'];
+  else if (/会员|vip|svip|免费|收费/i.test(q)) answer = desc['会员'];
+  else answer = `关于《${title}》（${category || '综合'}，标签：${tags || '无'}），这是一个很好的问题！完整解答需要接入大模型，当前为本地演示模式。（本地智能助手生成）`;
+  return { answer, source: 'local', model: 'yyt-local-engine' };
+}
+
+/**
+ * 调用大模型回答关于某部视频的提问
+ */
+async function yytAskLLM(title, tags, category, description, question) {
+  const prompt = `你是腾讯视频的观影助手"小腾"，正在陪用户聊《${title}》这部作品。请结合下面信息，用亲切自然的口吻回答用户的问题，控制在 120 字以内，不要编造不存在的剧情细节。若信息不足就诚实说明。
+
+作品名称：${title}
+分类：${category || '未分类'}
+标签：${tags || '无'}
+简介：${description || '无'}
+
+用户问题：${question}
+只输出回答正文，不要加"回答："等前缀。`;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const resp = await fetch(`${YYT_LLM_BASE_URL}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${YYT_LLM_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: YYT_LLM_MODEL,
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.8,
+        max_tokens: 400
+      }),
+      signal: controller.signal
+    });
+    if (!resp.ok) throw new Error(`大模型接口返回 ${resp.status}`);
+    const result = await resp.json();
+    const answer = result.choices?.[0]?.message?.content?.trim();
+    if (!answer) throw new Error('大模型返回内容为空');
+    return { answer, source: 'llm', model: YYT_LLM_MODEL };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// POST /api/ai/ask —— 就某部视频向 AI 提问
+router.post('/ask', async (req, res) => {
+  const { title, tags, category, description, question } = req.body || {};
+  if (!title || typeof title !== 'string' || title.length > 100) {
+    return yytFail(res, 400, '视频标题不合法');
+  }
+  if (!question || typeof question !== 'string' || !question.trim() || question.length > 300) {
+    return yytFail(res, 400, '问题不能为空且不能超过300字');
+  }
+  const q = question.trim();
+
+  if (YYT_LLM_API_KEY) {
+    try {
+      const result = await yytAskLLM(title, tags, category, description, q);
+      return yytOk(res, result, 'AI 回答成功');
+    } catch (err) {
+      console.warn('[AI] 问答调用大模型失败，降级到本地算法：', err.message);
+    }
+  }
+
+  return yytOk(res, yytLocalAsk(title, tags, category, q), 'AI 回答成功');
+});
+
 // GET /api/ai/status —— 查询当前 AI 模式（只返回状态，不返回密钥）
 router.get('/status', (req, res) => {
   yytOk(res, {

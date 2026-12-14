@@ -290,6 +290,17 @@ button { cursor: pointer; }
 .yyt-comment-body p { color: #aaa; margin-top: 5px; font-size: 13px; }
 .yyt-comment-body time { color: #666; font-size: 11px; }
 .yyt-comment-form { display: flex; gap: 10px; margin: 18px 0; }
+/* ========== AI 观影助手问答 ========== */
+.yyt-ai-quick { padding: 6px 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,.14);
+  background: transparent; color: #9a9aa0; font-size: 12px; cursor: pointer; transition: all .25s ease; }
+.yyt-ai-quick:hover { border-color: var(--yyt-orange); color: var(--yyt-orange); }
+.yyt-ai-askbar input:focus { outline: none; border-color: var(--yyt-orange); }
+.yyt-ai-msg { margin-bottom: 12px; line-height: 1.8; font-size: 13px; }
+.yyt-ai-msg strong { display: block; font-size: 12px; margin-bottom: 4px; }
+.yyt-ai-msg.yyt-q strong { color: var(--yyt-orange); }
+.yyt-ai-msg.yyt-a { background: rgba(255,92,56,.07); border-left: 2px solid var(--yyt-orange);
+  border-radius: 8px; padding: 10px 14px; color: #ccc; }
+.yyt-ai-msg.yyt-a strong { color: #ffb199; }
 .yyt-comment-form input { flex: 1; height: 40px; border-radius: 20px; border: 1px solid rgba(255,255,255,.12); background: var(--yyt-card); color: #fff; padding: 0 18px; }
 
 /* ========== 表单页（登录/注册） ========== */

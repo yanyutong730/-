@@ -88,8 +88,19 @@
 
         <section class="yyt-section">
           <div style="background:var(--yyt-panel);border-radius:10px;padding:24px;border-left:3px solid var(--yyt-orange)">
-            <h3 style="color:#fff;margin-bottom:10px">✦ AI 智能推荐理由</h3>
-            <p id="yyt-ai-reason" style="color:#bbb;line-height:1.8;font-size:13px">点击下方"AI 推荐理由"按钮，由大模型为你生成推荐说明。</p>
+            <h3 style="color:#fff;margin-bottom:10px">✦ AI 观影助手 · 小腾</h3>
+            <p id="yyt-ai-reason" style="color:#bbb;line-height:1.8;font-size:13px">点击下方"AI 推荐理由"按钮，由大模型为你生成推荐说明；也可以在下面直接问我关于这部片子的问题。</p>
+            <div class="yyt-ai-chat" id="yyt-ai-chat" style="display:none;margin-top:16px;border-top:1px solid rgba(255,255,255,.08);padding-top:16px"></div>
+            <div class="yyt-ai-askbar" style="display:flex;gap:8px;margin-top:14px">
+              <input type="text" id="yyt-ai-question" maxlength="300" placeholder="问我关于《${v.title}》的问题，比如：这部剧好看吗？讲什么的？" style="flex:1;padding:10px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.18);background:#111;color:#eee;font-size:13px">
+              <button class="yyt-btn-primary" id="yyt-ai-ask-btn" style="padding:10px 20px">发送</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+              <button class="yyt-ai-quick" data-q="这部剧讲什么的？">这部剧讲什么的？</button>
+              <button class="yyt-ai-quick" data-q="值得一看吗？">值得一看吗？</button>
+              <button class="yyt-ai-quick" data-q="有哪些看点？">有哪些看点？</button>
+              <button class="yyt-ai-quick" data-q="需要开会员吗？">需要开会员吗？</button>
+            </div>
           </div>
         </section>`;
 
@@ -150,6 +161,46 @@
           btn.style.opacity = '1'; btn.style.cursor = 'pointer';
         }
       };
+
+      // AI 观影助手：向大模型提问关于本片的问题
+      const chatBox = document.getElementById('yyt-ai-chat');
+      const askInput = document.getElementById('yyt-ai-question');
+      const askBtn = document.getElementById('yyt-ai-ask-btn');
+      function appendMsg(type, html) {
+        chatBox.style.display = 'block';
+        const div = document.createElement('div');
+        div.className = 'yyt-ai-msg yyt-' + type;
+        div.innerHTML = html;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return div;
+      }
+      async function yytAsk(question) {
+        if (!question || !question.trim()) return;
+        const q = question.trim();
+        appendMsg('q', '<strong>我：</strong>' + q.replace(/</g,'&lt;'));
+        askInput.value = '';
+        const waiting = appendMsg('a', '<strong>✦ 小腾：</strong>正在思考...');
+        askBtn.disabled = true; askBtn.textContent = '思考中';
+        try {
+          const r = await yytFetch('/ai/ask', {
+            method: 'POST',
+            body: JSON.stringify({ title: v.title, tags: v.tags, category: v.category_name, description: v.description, question: q })
+          });
+          waiting.innerHTML = '<strong>✦ 小腾：</strong>' + (r.code === 0
+            ? r.data.answer.replace(/</g,'&lt;')
+            : '抱歉，回答失败：' + r.message);
+        } catch (e) {
+          waiting.innerHTML = '<strong>✦ 小腾：</strong>连接失败，请检查后端服务是否启动（' + e.message + '）';
+        } finally {
+          askBtn.disabled = false; askBtn.textContent = '发送';
+        }
+      }
+      askBtn.onclick = () => yytAsk(askInput.value);
+      askInput.onkeydown = (e) => { if (e.key === 'Enter') yytAsk(askInput.value); };
+      document.querySelectorAll('.yyt-ai-quick').forEach(b => {
+        b.onclick = () => yytAsk(b.dataset.q);
+      });
     }
 
     yytLoadDetail();
